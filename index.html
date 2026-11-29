@@ -129,155 +129,208 @@
     }
 
     /* ============================================================
-       تصميم وصل الحجز الرسمي العربي للطباعة (مع خلفية جهاز الرنين)
+       تصميم ورقة الطباعة الواحدة المقسومة إلى نصفين (حفظ الرنين + المراجع)
        ============================================================ */
     #printArea {
       display: none;
     }
 
-    .slip-sheet {
-      position: relative;
-      max-width: 760px;
+    .split-page {
+      width: 210mm;
+      min-height: 297mm;
       margin: 0 auto;
       background: #ffffff;
-      border: 2px solid #0f5c6e;
-      border-radius: 12px;
-      overflow: hidden;
+      padding: 8mm 10mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6mm;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
 
-    .slip-watermark {
+    .half-slip {
+      position: relative;
+      height: 134mm;
+      border: 1.5px solid #0f5c6e;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .half-watermark {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      opacity: 0.085;
+      opacity: 0.08;
       z-index: 0;
     }
 
-    .slip-watermark svg {
-      width: 74%;
-      max-width: 470px;
+    .half-watermark svg {
+      width: 66%;
+      max-width: 340px;
       height: auto;
     }
 
-    .slip-content {
+    .half-content {
       position: relative;
       z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
     }
 
-    .slip-header {
+    .half-top {
       background: linear-gradient(135deg, #093b47, #0f5c6e);
       color: #ffffff;
-      padding: 16px 22px;
+      padding: 8px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .slip-header h2 {
-      margin: 0;
-      font-size: 1.2rem;
-      color: #ffffff;
-    }
-
-    .slip-header p {
-      margin: 3px 0 0;
-      font-size: 0.86rem;
-      opacity: 0.92;
-    }
-
-    .slip-code-box {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 8px;
-      padding: 6px 12px;
-      text-align: center;
-      min-width: 130px;
-    }
-
-    .slip-code-box span {
-      display: block;
-      font-size: 0.72rem;
-      opacity: 0.88;
-    }
-
-    .slip-code-box strong {
-      font-size: 1.05rem;
-      letter-spacing: 0.5px;
-    }
-
-    .slip-body {
-      padding: 18px 22px;
-    }
-
-    .slip-box {
-      border: 1px solid #cbd5e1;
-      background: rgba(255, 255, 255, 0.78);
-      border-radius: 8px;
-      padding: 11px 14px;
-      margin-bottom: 12px;
-    }
-
-    .slip-box-title {
-      font-size: 0.82rem;
+    .half-top-title {
+      font-size: 0.98rem;
       font-weight: 700;
-      color: #0f5c6e;
-      margin-bottom: 6px;
-      border-bottom: 1px dashed #cbd5e1;
-      padding-bottom: 4px;
+      margin: 0;
     }
 
-    .slip-grid {
+    .half-copy-tag {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .half-code {
+      font-size: 0.92rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 2px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .half-main {
+      padding: 8px 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .info-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px 16px;
-      font-size: 0.92rem;
+      gap: 4px 14px;
+      font-size: 0.84rem;
+      background: rgba(255, 255, 255, 0.76);
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 6px 10px;
     }
 
-    .slip-item strong {
-      color: #0f172a;
-    }
-
-    .slip-notes ul {
-      margin: 4px 0 0;
-      padding-right: 18px;
-      font-size: 0.86rem;
-      color: #1e293b;
-    }
-
-    .slip-notes li {
-      margin-bottom: 4px;
-    }
-
-    .slip-footer {
-      border-top: 1px solid #cbd5e1;
-      padding: 12px 22px;
-      background: rgba(248, 250, 252, 0.88);
+    .executor-banner {
+      border: 1.5px solid #0f5c6e;
+      background: rgba(240, 249, 255, 0.88);
+      border-radius: 8px;
+      padding: 6px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.82rem;
+      gap: 10px;
+    }
+
+    .executor-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #093b47;
+    }
+
+    .executor-name {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #0f5c6e;
+    }
+
+    .half-note {
+      font-size: 0.76rem;
+      color: #1e293b;
+      background: rgba(248, 250, 252, 0.85);
+      border-right: 3px solid #0f5c6e;
+      padding: 4px 8px;
+    }
+
+    .half-sign-bar {
+      border-top: 1px dashed #94a3b8;
+      padding: 6px 14px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: #0f172a;
+      background: rgba(248, 250, 252, 0.9);
+    }
+
+    .cut-divider {
+      border-top: 1.5px dashed #475569;
+      position: relative;
+      text-align: center;
+      margin: 1mm 0;
+      height: 0;
+    }
+
+    .cut-divider span {
+      position: relative;
+      top: -10px;
+      background: #ffffff;
+      padding: 0 10px;
+      font-size: 0.74rem;
       color: #475569;
+      font-weight: 600;
     }
 
     @media print {
-      body * { visibility: hidden; }
-      #printArea, #printArea * { visibility: visible; }
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      body {
+        margin: 0;
+        background: #ffffff;
+      }
+      body * {
+        visibility: hidden;
+      }
+      #printArea, #printArea * {
+        visibility: visible;
+      }
       #printArea {
         display: block !important;
         position: fixed;
         inset: 0;
-        padding: 16px;
         background: #ffffff;
       }
-      .slip-sheet {
-        max-width: 100%;
-        border: 2px solid #0f5c6e;
+      .split-page {
+        width: 100%;
+        min-height: 100vh;
+        padding: 7mm 9mm;
+        gap: 5mm;
+      }
+      .half-slip {
+        height: 135mm;
       }
     }
   </style>
@@ -287,7 +340,7 @@
     <div class="wrap">
       <div>
         <h1>نظام حجز أجهزة الرنين (MRI) — المستشفيات الخمس (كربلاء)</h1>
-        <p>نسخة العمل على الصفحة مع نظام أوقات ديناميكي ووصل طباعة رسمي عربي</p>
+        <p>نسخة العمل على الصفحة مع نظام أوقات ديناميكي ووصل طباعة نصف صفحة (نسختان في ورقة واحدة)</p>
       </div>
       <div class="badge">5 مستشفيات • حفظ محلي للتعديل والاختبار</div>
     </div>
@@ -432,12 +485,12 @@
     </div>
   </div>
 
-  <!-- منطقة الوصل الرسمي للطباعة -->
+  <!-- منطقة الطباعة: ورقة واحدة مقسومة إلى نصفين -->
   <div id="printArea"></div>
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "mri_5_hospitals_local_v2";
+    const STORAGE_KEY = "mri_5_hospitals_local_v3";
 
     const HOSPITALS = [
       { id: "h1", name: "مدينة الإمام الحسين الطبية" },
@@ -447,7 +500,7 @@
       { id: "h5", name: "مستشفى الحسينية العام" }
     ];
 
-    // رسم متجهي خفيف لجهاز الرنين (MRI) يوضع كخلفية مائية ناعمة خلف النصوص
+    // خلفية مائية خفيفة لجهاز الرنين (MRI) بدون تشويش على الكتابة
     const MRI_WATERMARK_SVG = `
       <svg viewBox="0 0 520 340" fill="none" xmlns="http://www.w3.org/2000/svg">
         <ellipse cx="320" cy="155" rx="115" ry="125" stroke="#0f5c6e" stroke-width="14"/>
@@ -455,7 +508,6 @@
         <ellipse cx="320" cy="155" rx="54" ry="60" fill="#0f5c6e" fill-opacity="0.12" stroke="#0f5c6e" stroke-width="5"/>
         <rect x="235" y="275" width="170" height="22" rx="6" stroke="#0f5c6e" stroke-width="8"/>
         <path d="M270 275L290 250H350L370 275" stroke="#0f5c6e" stroke-width="8" stroke-linejoin="round"/>
-        <!-- طاولة المريض -->
         <rect x="65" y="182" width="245" height="18" rx="6" fill="#0f5c6e" fill-opacity="0.15" stroke="#0f5c6e" stroke-width="7"/>
         <rect x="85" y="168" width="120" height="14" rx="5" stroke="#0f5c6e" stroke-width="5"/>
         <path d="M115 200V295M265 200V295" stroke="#0f5c6e" stroke-width="8" stroke-linecap="round"/>
@@ -680,62 +732,56 @@
       showToast(`تم إلغاء الحجز ${code} وإرجاع الفترة الزمنية متاحة`);
     }
 
+    function buildHalfSlipHtml(b, copyTitle, footerRightText) {
+      return `
+        <div class="half-slip">
+          <div class="half-watermark">${MRI_WATERMARK_SVG}</div>
+          <div class="half-content">
+            <div class="half-top">
+              <p class="half-top-title">استمارة إحالة وحجز فحص رنين مغناطيسي (MRI)</p>
+              <span class="half-copy-tag">${copyTitle}</span>
+              <span class="half-code">رمز: ${b.code}</span>
+            </div>
+
+            <div class="half-main">
+              <div class="info-grid">
+                <div><strong>المريض:</strong> ${b.patientName}</div>
+                <div><strong>الهاتف:</strong> ${b.phone}</div>
+                <div><strong>المستشفى المُحِيلة:</strong> ${b.refHospital}</div>
+                <div><strong>الأولوية:</strong> ${b.urgency}</div>
+                <div><strong>نوع الفحص:</strong> ${b.scanTitle}</div>
+                <div><strong>التاريخ والوقت:</strong> ${b.date} (${b.startTime} - ${b.endTime})</div>
+              </div>
+
+              <div class="executor-banner">
+                <span class="executor-label">الجهة المُنفِّذة للرنين (المحال إليها):</span>
+                <span class="executor-name">${b.targetHospitalName}</span>
+              </div>
+
+              <div class="half-note">
+                تنويه: الحضور قبل الموعد بـ 20 دقيقة، إزالة المعادن والأجهزة الإلكترونية، وإبراز هذه الاستمارة عند المراجعة.
+              </div>
+            </div>
+
+            <div class="half-sign-bar">
+              <span>توقيع الموظف / المشغّل: ....................</span>
+              <span>الختم الرسمي: ....................</span>
+              <span>${footerRightText}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function printSlip(code) {
       const b = state.bookings.find(x => x.code === code);
       if (!b) return;
 
       document.getElementById("printArea").innerHTML = `
-        <div class="slip-sheet">
-          <div class="slip-watermark">${MRI_WATERMARK_SVG}</div>
-          <div class="slip-content">
-            <div class="slip-header">
-              <div>
-                <h2>وصل مراجعة وحجز فحص رنين مغناطيسي (MRI)</h2>
-                <p>المستشفى المُنفِّذة للفحص: ${b.targetHospitalName}</p>
-              </div>
-              <div class="slip-code-box">
-                <span>رمز الحجز</span>
-                <strong>${b.code}</strong>
-              </div>
-            </div>
-
-            <div class="slip-body">
-              <div class="slip-box">
-                <div class="slip-box-title">بيانات المريض والإحالة</div>
-                <div class="slip-grid">
-                  <div class="slip-item"><strong>اسم المريض:</strong> ${b.patientName}</div>
-                  <div class="slip-item"><strong>رقم الهاتف:</strong> ${b.phone}</div>
-                  <div class="slip-item"><strong>المستشفى المُحِيلة:</strong> ${b.refHospital}</div>
-                  <div class="slip-item"><strong>الأولوية:</strong> ${b.urgency}</div>
-                </div>
-              </div>
-
-              <div class="slip-box">
-                <div class="slip-box-title">تفاصيل الفحص والموعد المحدد</div>
-                <div class="slip-grid">
-                  <div class="slip-item"><strong>نوع الفحص:</strong> ${b.scanTitle}</div>
-                  <div class="slip-item"><strong>تاريخ الفحص:</strong> ${b.date}</div>
-                  <div class="slip-item" style="grid-column:1/-1;">
-                    <strong>الفترة الزمنية المقررة:</strong> من الساعة <strong>${b.startTime}</strong> إلى الساعة <strong>${b.endTime}</strong>
-                  </div>
-                </div>
-              </div>
-
-              <div class="slip-box slip-notes">
-                <div class="slip-box-title">تعليمات التحضير والالتزام بالموعد</div>
-                <ul>
-                  <li>يرجى الحضور قبل الموعد بـ 20 دقيقة على الأقل مع إحضار هذا الوصل وورقة الإحالة الطبية.</li>
-                  <li>يُمنع إدخال أي مواد معدنية أو أجهزة إلكترونية أو هواتف أو بطاقات ممغنطة إلى غرفة الرنين.</li>
-                  <li>في حال تعذّر الحضور، يُرجى إشعار شعبة الحجز مسبقاً لإتاحة الموعد لمراجع آخر.</li>
-                </ul>
-              </div>
-            </div>
-
-            <div class="slip-footer">
-              <span>نظام جدولة مواعيد الرنين المغناطيسي</span>
-              <span>تاريخ إصدار الوصل: ${getTodayStr()}</span>
-            </div>
-          </div>
+        <div class="split-page">
+          ${buildHalfSlipHtml(b, "نسخة حفظ قسم الرنين", "تبقى في قسم الرنين")}
+          <div class="cut-divider"><span>خط القص — نصف الورقة</span></div>
+          ${buildHalfSlipHtml(b, "نسخة المراجع (موقّعة ومختومة)", "تُسلّم للمراجع")}
         </div>
       `;
       window.print();
