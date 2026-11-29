@@ -11,6 +11,7 @@
       --primary: #0f5c6e;
       --primary-dark: #093b47;
       --accent: #15803d;
+      --wa: #16a34a;
       --warn: #b45309;
       --danger: #b91c1c;
       --text: #0f172a;
@@ -20,55 +21,55 @@
     }
 
     * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.55; }
 
     header {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #fff;
-      padding: 18px 24px;
+      padding: 16px 24px;
     }
     header .wrap {
-      max-width: 1280px; margin: 0 auto;
+      max-width: 1320px; margin: 0 auto;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
-    header h1 { margin: 0; font-size: 1.25rem; }
-    header p { margin: 3px 0 0; font-size: 0.88rem; opacity: 0.9; }
+    header h1 { margin: 0; font-size: 1.22rem; }
+    header p { margin: 2px 0 0; font-size: 0.86rem; opacity: 0.92; }
 
     .badge {
       background: rgba(255,255,255,0.16);
       border: 1px solid rgba(255,255,255,0.3);
-      padding: 5px 12px; border-radius: 999px; font-size: 0.82rem;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.8rem;
     }
 
-    .container { max-width: 1280px; margin: 20px auto; padding: 0 16px 40px; }
+    .container { max-width: 1320px; margin: 18px auto; padding: 0 16px 40px; }
 
     .stats {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 12px; margin-bottom: 18px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px; margin-bottom: 16px;
     }
     .stat {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px;
+      border-radius: var(--radius); padding: 13px 14px;
     }
-    .stat .k { font-size: 0.82rem; color: var(--muted); }
-    .stat .v { font-size: 1.45rem; font-weight: 700; color: var(--primary-dark); margin-top: 2px; }
+    .stat .k { font-size: 0.8rem; color: var(--muted); }
+    .stat .v { font-size: 1.4rem; font-weight: 700; color: var(--primary-dark); margin-top: 2px; }
 
     .grid {
-      display: grid; grid-template-columns: 1.05fr 1.35fr; gap: 18px; align-items: start;
+      display: grid; grid-template-columns: 1.05fr 1.35fr; gap: 16px; align-items: start;
     }
-    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
+      border-radius: var(--radius); padding: 16px; margin-bottom: 16px;
     }
     .card h2 {
-      margin: 0 0 12px; font-size: 1.05rem; color: var(--primary-dark);
+      margin: 0 0 12px; font-size: 1.02rem; color: var(--primary-dark);
       border-bottom: 1px solid var(--border); padding-bottom: 8px;
     }
 
-    .form-group { margin-bottom: 11px; }
-    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    .form-group { margin-bottom: 10px; }
+    label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; }
     input, select {
       width: 100%; padding: 8px 10px; border: 1px solid var(--border);
       border-radius: 8px; font-size: 0.9rem; background: #fff;
@@ -77,34 +78,55 @@
     .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
 
     .btn {
-      border: none; border-radius: 8px; padding: 9px 13px;
-      font-size: 0.88rem; font-weight: 600; cursor: pointer;
+      border: none; border-radius: 8px; padding: 8px 12px;
+      font-size: 0.86rem; font-weight: 600; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; gap: 5px;
     }
     .btn-primary { background: var(--primary); color: #fff; width: 100%; }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-success { background: var(--accent); color: #fff; width: 100%; }
-    .btn-danger { background: var(--danger); color: #fff; padding: 5px 8px; font-size: 0.76rem; }
-    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); padding: 5px 8px; font-size: 0.76rem; }
+    .btn-danger { background: var(--danger); color: #fff; padding: 5px 8px; font-size: 0.75rem; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); padding: 5px 8px; font-size: 0.75rem; }
+
+    .wa-btn {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      vertical-align: middle;
+    }
+    .wa-btn:hover {
+      background: var(--wa);
+      color: #fff;
+      border-color: var(--wa);
+    }
 
     .hosp-summary {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 10px; margin-bottom: 12px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 9px; margin-bottom: 10px;
     }
     .hosp-chip {
-      border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px;
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
       background: #f8fafc; cursor: pointer; text-align: right;
     }
     .hosp-chip.active { border-color: var(--primary); background: #e0f2fe; }
-    .hosp-chip .name { font-weight: 700; font-size: 0.86rem; color: var(--primary-dark); }
-    .hosp-chip .meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .hosp-chip .name { font-weight: 700; font-size: 0.84rem; color: var(--primary-dark); }
+    .hosp-chip .meta { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
 
     .slots-box {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
-      gap: 8px; margin-top: 10px; max-height: 250px; overflow-y: auto; padding: 4px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+      gap: 8px; margin-top: 8px; max-height: 230px; overflow-y: auto; padding: 4px;
     }
     .slot-btn {
       border: 1px solid var(--border); background: #f8fafc; color: var(--text);
-      padding: 8px 6px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+      padding: 7px 6px; border-radius: 8px; font-size: 0.8rem; font-weight: 600;
       cursor: pointer; text-align: center;
     }
     .slot-btn:hover:not(:disabled) { border-color: var(--primary); background: #e0f2fe; }
@@ -114,51 +136,67 @@
       cursor: not-allowed; text-decoration: line-through;
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
-    th, td { padding: 8px 7px; border-bottom: 1px solid var(--border); text-align: right; }
+    .tomorrow-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .tomorrow-item {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 9px 11px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+    }
+    .tomorrow-meta {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: right; }
     th { background: #f8fafc; color: var(--muted); }
 
-    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; }
+    .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.73rem; font-weight: 600; }
     .p-booked { background: #dcfce7; color: #166534; }
     .p-done { background: #dbeafe; color: #1e40af; }
     .p-noshow { background: #fef3c7; color: #92400e; }
 
     .toast {
       position: fixed; bottom: 18px; left: 18px; background: var(--primary-dark); color: #fff;
-      padding: 11px 16px; border-radius: 8px; font-size: 0.86rem; display: none; z-index: 999;
+      padding: 10px 15px; border-radius: 8px; font-size: 0.85rem; display: none; z-index: 999;
     }
 
     /* ============================================================
-       تصميم ورقة الطباعة الواحدة المقسومة إلى نصفين (حفظ الرنين + المراجع)
+       ورقة طباعة واحدة مقسومة إلى نصفين (حفظ الرنين + نسخة المراجع)
        ============================================================ */
     #printArea {
       display: none;
     }
 
     .split-page {
-      width: 210mm;
-      min-height: 297mm;
+      width: 100%;
+      max-width: 780px;
       margin: 0 auto;
       background: #ffffff;
-      padding: 8mm 10mm;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 6mm;
+      gap: 8px;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
 
     .half-slip {
       position: relative;
-      height: 134mm;
       border: 1.5px solid #0f5c6e;
-      border-radius: 10px;
+      border-radius: 9px;
       overflow: hidden;
       background: #ffffff;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
     }
 
     .half-watermark {
@@ -173,32 +211,28 @@
     }
 
     .half-watermark svg {
-      width: 66%;
-      max-width: 340px;
+      width: 58%;
+      max-width: 290px;
       height: auto;
     }
 
     .half-content {
       position: relative;
       z-index: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      height: 100%;
     }
 
     .half-top {
       background: linear-gradient(135deg, #093b47, #0f5c6e);
       color: #ffffff;
-      padding: 8px 14px;
+      padding: 6px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .half-top-title {
-      font-size: 0.98rem;
+      font-size: 0.9rem;
       font-weight: 700;
       margin: 0;
     }
@@ -206,98 +240,96 @@
     .half-copy-tag {
       background: rgba(255, 255, 255, 0.18);
       border: 1px solid rgba(255, 255, 255, 0.35);
-      padding: 2px 9px;
+      padding: 1px 8px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.7rem;
       font-weight: 700;
       white-space: nowrap;
     }
 
     .half-code {
-      font-size: 0.92rem;
+      font-size: 0.84rem;
       font-weight: 700;
       background: rgba(255, 255, 255, 0.14);
-      padding: 2px 9px;
+      padding: 1px 8px;
       border-radius: 6px;
       white-space: nowrap;
     }
 
     .half-main {
-      padding: 8px 14px;
-      flex: 1;
+      padding: 7px 12px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
     }
 
     .info-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 4px 14px;
-      font-size: 0.84rem;
-      background: rgba(255, 255, 255, 0.76);
+      gap: 3px 12px;
+      font-size: 0.79rem;
+      background: rgba(255, 255, 255, 0.78);
       border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      padding: 6px 10px;
+      border-radius: 6px;
+      padding: 5px 9px;
     }
 
     .executor-banner {
       border: 1.5px solid #0f5c6e;
-      background: rgba(240, 249, 255, 0.88);
-      border-radius: 8px;
-      padding: 6px 12px;
+      background: rgba(240, 249, 255, 0.9);
+      border-radius: 7px;
+      padding: 5px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .executor-label {
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: #093b47;
     }
 
     .executor-name {
-      font-size: 1.08rem;
+      font-size: 1.02rem;
       font-weight: 800;
       color: #0f5c6e;
     }
 
     .half-note {
-      font-size: 0.76rem;
+      font-size: 0.71rem;
       color: #1e293b;
-      background: rgba(248, 250, 252, 0.85);
+      background: rgba(248, 250, 252, 0.86);
       border-right: 3px solid #0f5c6e;
-      padding: 4px 8px;
+      padding: 3px 7px;
     }
 
     .half-sign-bar {
       border-top: 1px dashed #94a3b8;
-      padding: 6px 14px 8px;
+      padding: 5px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.8rem;
+      font-size: 0.74rem;
       color: #0f172a;
-      background: rgba(248, 250, 252, 0.9);
+      background: rgba(248, 250, 252, 0.92);
     }
 
     .cut-divider {
       border-top: 1.5px dashed #475569;
       position: relative;
       text-align: center;
-      margin: 1mm 0;
+      margin: 4px 0;
       height: 0;
     }
 
     .cut-divider span {
       position: relative;
-      top: -10px;
+      top: -9px;
       background: #ffffff;
-      padding: 0 10px;
-      font-size: 0.74rem;
+      padding: 0 8px;
+      font-size: 0.68rem;
       color: #475569;
       font-weight: 600;
     }
@@ -305,11 +337,13 @@
     @media print {
       @page {
         size: A4 portrait;
-        margin: 0;
+        margin: 6mm;
       }
-      body {
-        margin: 0;
-        background: #ffffff;
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        height: auto !important;
       }
       body * {
         visibility: hidden;
@@ -319,18 +353,20 @@
       }
       #printArea {
         display: block !important;
-        position: fixed;
-        inset: 0;
-        background: #ffffff;
+        position: static !important;
+        width: 100% !important;
+        background: #ffffff !important;
       }
       .split-page {
-        width: 100%;
-        min-height: 100vh;
-        padding: 7mm 9mm;
-        gap: 5mm;
+        width: 100% !important;
+        max-width: 100% !important;
+        gap: 6px !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
       }
       .half-slip {
-        height: 135mm;
+        page-break-inside: avoid;
+        break-inside: avoid;
       }
     }
   </style>
@@ -340,9 +376,9 @@
     <div class="wrap">
       <div>
         <h1>نظام حجز أجهزة الرنين (MRI) — المستشفيات الخمس (كربلاء)</h1>
-        <p>نسخة العمل على الصفحة مع نظام أوقات ديناميكي ووصل طباعة نصف صفحة (نسختان في ورقة واحدة)</p>
+        <p>جدولة الأوقات • تذكير واتساب لمراجعي اليوم التالي • طباعة ورقة واحدة مقسومة نصين</p>
       </div>
-      <div class="badge">5 مستشفيات • حفظ محلي للتعديل والاختبار</div>
+      <div class="badge">حفظ دائم بالمتصفح + نسخ احتياطي</div>
     </div>
   </header>
 
@@ -350,6 +386,7 @@
     <div class="stats" id="statsBar"></div>
 
     <div class="grid">
+      <!-- العمود الأيمن: ضبط الأوقات، الحجز، وإعدادات التذكير والنسخ الاحتياطي -->
       <div>
         <div class="card">
           <h2>1. ضبط نظام الأوقات وتوليد الجدول</h2>
@@ -406,7 +443,7 @@
             <div class="slots-box" id="slotsContainer"></div>
           </div>
 
-          <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
 
           <div class="form-group">
             <label>اسم المريض الثلاثي *</label>
@@ -415,14 +452,14 @@
 
           <div class="row-2">
             <div class="form-group">
-              <label>رقم الهاتف</label>
+              <label>رقم الهاتف (واتساب)</label>
               <input type="text" id="patientPhone" placeholder="077XXXXXXXX" />
             </div>
             <div class="form-group">
               <label>الأولوية</label>
               <select id="urgency">
                 <option value="روتيني">روتيني</option>
-                <option value="عاجل">عاجل</option>
+                <option value="عاجل">عاجل (حالة عاجلة)</option>
               </select>
             </div>
           </div>
@@ -448,20 +485,41 @@
             تثبيت الحجز في الفترة المحددة
           </button>
         </div>
+
+        <!-- إعدادات الصفحة: تذكير مراجعي يوم غد + النسخ الاحتياطي -->
+        <div class="card">
+          <h2>3. إعدادات التذكير والنسخ الاحتياطي</h2>
+
+          <div class="form-group">
+            <label>مراجعو يوم غد (<span id="tomorrowDateLabel"></span>) للتذكير قبل الموعد بيوم:</label>
+            <div class="tomorrow-list" id="tomorrowRemindersList"></div>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-outline" type="button" onclick="exportBackup()">
+              حفظ نسخة احتياطية (JSON)
+            </button>
+            <label class="btn btn-outline" style="margin:0; cursor:pointer;">
+              استرجاع نسخة احتياطية
+              <input type="file" accept=".json" onchange="importBackup(event)" style="display:none;" />
+            </label>
+            <button class="btn btn-danger" type="button" onclick="resetAllData()">
+              تصفير البيانات
+            </button>
+          </div>
+        </div>
       </div>
 
+      <!-- العمود الأيسر: سجل الحجوزات -->
       <div>
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
-            <h2 style="margin:0; border:none; padding:0;">3. سجل الحجوزات ومتابعة الحالة</h2>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <select id="filterHospital" onchange="renderBookings()" style="width:auto;">
-                <option value="ALL">كل المستشفيات (5)</option>
-              </select>
-              <button class="btn btn-outline" type="button" onclick="resetAllData()" style="color:var(--danger); border-color:#fecaca;">
-                تصفير البيانات
-              </button>
-            </div>
+            <h2 style="margin:0; border:none; padding:0;">4. سجل الحجوزات ومتابعة الحالة</h2>
+            <select id="filterHospital" onchange="renderBookings()" style="width:auto;">
+              <option value="ALL">كل المستشفيات (5)</option>
+            </select>
           </div>
 
           <div style="overflow-x:auto;">
@@ -469,7 +527,7 @@
               <thead>
                 <tr>
                   <th>الرمز</th>
-                  <th>المريض</th>
+                  <th>المريض وواتساب</th>
                   <th>المستشفى المنفذة</th>
                   <th>الفحص</th>
                   <th>الفترة الزمنية</th>
@@ -490,7 +548,8 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "mri_5_hospitals_local_v3";
+    // مفتاح ثابت حتى تبقى البيانات محفوظة حتى لو حدّثت الكود داخل نفس الملف
+    const STORAGE_KEY = "mri_karbala_5_hospitals_persistent_data";
 
     const HOSPITALS = [
       { id: "h1", name: "مدينة الإمام الحسين الطبية" },
@@ -499,6 +558,12 @@
       { id: "h4", name: "مستشفى الهندية العام" },
       { id: "h5", name: "مستشفى الحسينية العام" }
     ];
+
+    const WA_ICON_SVG = `
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M20.52 3.48A11.82 11.82 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.88 11.88 0 0 0 5.77 1.47h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.47-8.43zm-8.44 18.33h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.29c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 7c0 5.45-4.44 9.89-9.84 9.89zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+      </svg>
+    `;
 
     // خلفية مائية خفيفة لجهاز الرنين (MRI) بدون تشويش على الكتابة
     const MRI_WATERMARK_SVG = `
@@ -515,8 +580,10 @@
       </svg>
     `;
 
-    function getTodayStr() {
-      return new Date().toISOString().split("T")[0];
+    function getOffsetDateStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return d.toISOString().split("T")[0];
     }
 
     function timeToMinutes(t) {
@@ -559,9 +626,14 @@
     function loadState() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        try { return JSON.parse(raw); } catch (e) {}
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.slots) && Array.isArray(parsed.bookings)) {
+            return parsed;
+          }
+        } catch (e) {}
       }
-      const today = getTodayStr();
+      const today = getOffsetDateStr(0);
       const initialSlots = [];
       HOSPITALS.forEach(h => {
         initialSlots.push(...buildRangeSlots(h.id, today, "08:30", "14:00", 30));
@@ -582,7 +654,44 @@
       el.textContent = msg;
       el.style.display = "block";
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 3000);
+      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 3200);
+    }
+
+    function formatIraqPhoneForWa(rawPhone) {
+      if (!rawPhone) return "";
+      let digits = rawPhone.replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("00")) digits = digits.slice(2);
+      if (digits.startsWith("07")) digits = "964" + digits.slice(1);
+      else if (digits.startsWith("7") && digits.length === 10) digits = "964" + digits;
+      return digits;
+    }
+
+    function sendWhatsAppReminder(code) {
+      const b = state.bookings.find(x => x.code === code);
+      if (!b) return;
+
+      const waPhone = formatIraqPhoneForWa(b.phone);
+      const msg =
+        `السلام عليكم ورحمة الله وبركاته\n` +
+        `تذكير بموعد فحص الرنين المغناطيسي (MRI) ليوم غد:\n` +
+        `• المراجع: ${b.patientName}\n` +
+        `• رمز الحجز: ${b.code}\n` +
+        `• الجهة المُنفِّذة: ${b.targetHospitalName}\n` +
+        `• نوع الفحص: ${b.scanTitle}\n` +
+        `• التاريخ: ${b.date}\n` +
+        `• الفترة الزمنية: من ${b.startTime} إلى ${b.endTime}\n` +
+        `يرجى الحضور قبل الموعد بـ 20 دقيقة وإبراز استمارة الحجز. وفي حال تعذّر الحضور نرجو إبلاغنا مسبقاً لإتاحة الموعد لحالة أخرى.`;
+
+      const encodedText = encodeURIComponent(msg);
+      const url = waPhone
+        ? `https://wa.me/${waPhone}?text=${encodedText}`
+        : `https://wa.me/?text=${encodedText}`;
+
+      if (!waPhone) {
+        showToast("رقم الهاتف غير مسجل بصيغة واتساب، تم فتح المشاركة لاختيار جهة الاتصال");
+      }
+      window.open(url, "_blank", "noopener,noreferrer");
     }
 
     function populateHospitalSelects() {
@@ -729,7 +838,7 @@
 
       saveState();
       renderAll();
-      showToast(`تم إلغاء الحجز ${code} وإرجاع الفترة الزمنية متاحة`);
+      showToast(`تم إلغاء الحجز ${code} وإرجاع الموعد متاحاً`);
     }
 
     function buildHalfSlipHtml(b, copyTitle, footerRightText) {
@@ -787,13 +896,82 @@
       window.print();
     }
 
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `mri-karbala-backup-${getOffsetDateStr(0)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("تم تحميل ملف النسخة الاحتياطية بنجاح");
+    }
+
+    function importBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.slots) || !Array.isArray(parsed.bookings)) {
+            return showToast("ملف النسخة الاحتياطية غير مطابق للنظام");
+          }
+          state = parsed;
+          selectedSlotId = null;
+          saveState();
+          renderAll();
+          showToast("تم استرجاع البيانات بنجاح");
+        } catch (err) {
+          showToast("تعذّر قراءة ملف النسخة الاحتياطية");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
     function resetAllData() {
       if (!confirm("هل تريد تصفير جميع الفترات والحجوزات والعودة لجدول اليوم الافتراضي؟")) return;
       localStorage.removeItem(STORAGE_KEY);
       state = loadState();
       selectedSlotId = null;
+      saveState();
       renderAll();
       showToast("تمت إعادة الضبط");
+    }
+
+    function renderTomorrowReminders() {
+      const baseDate = document.getElementById("workDate").value || getOffsetDateStr(0);
+      const d = new Date(baseDate + "T00:00:00");
+      d.setDate(d.getDate() + 1);
+      const tomorrowStr = d.toISOString().split("T")[0];
+
+      document.getElementById("tomorrowDateLabel").textContent = tomorrowStr;
+      const listEl = document.getElementById("tomorrowRemindersList");
+
+      const tomorrowBookings = state.bookings.filter(b => b.date === tomorrowStr && b.status === "booked");
+
+      if (!tomorrowBookings.length) {
+        listEl.innerHTML = `<div style="color:var(--muted); font-size:0.82rem;">لا توجد حجوزات مسجلة ليوم (${tomorrowStr}) حتى الآن.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = tomorrowBookings.map(b => `
+        <div class="tomorrow-item">
+          <div>
+            <strong>${b.patientName}</strong>
+            <button type="button" class="wa-btn" onclick="sendWhatsAppReminder('${b.code}')" title="إرسال تذكير واتساب">
+              ${WA_ICON_SVG} تذكير
+            </button>
+            <div class="tomorrow-meta">
+              ${b.targetHospitalName} • ${b.startTime} - ${b.endTime} • هاتف: ${b.phone}
+            </div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn btn-danger" onclick="cancelBooking('${b.code}')">إلغاء / تفريغ لعاجل</button>
+          </div>
+        </div>
+      `).join("");
     }
 
     function renderStats() {
@@ -838,7 +1016,7 @@
         .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
       if (!hSlots.length) {
-        container.innerHTML = `<div style="grid-column:1/-1; color:var(--muted); font-size:0.85rem;">لا توجد فترات زمنية لهذه المستشفى في هذا التاريخ. اضغط "توليد / إعادة بناء فترات الوقت".</div>`;
+        container.innerHTML = `<div style="grid-column:1/-1; color:var(--muted); font-size:0.84rem;">لا توجد فترات زمنية لهذه المستشفى في هذا التاريخ. اضغط "توليد / إعادة بناء فترات الوقت".</div>`;
         return;
       }
 
@@ -852,7 +1030,7 @@
             ${isBooked ? "disabled title='محجوز'" : `onclick="selectSlot('${s.id}')"`}
           >
             ${s.startTime} - ${s.endTime}
-            <div style="font-size:0.71rem; font-weight:400;">${isBooked ? "محجوز (" + s.bookedByCode + ")" : "متاح (" + s.duration + " د)"}</div>
+            <div style="font-size:0.7rem; font-weight:400;">${isBooked ? "محجوز (" + s.bookedByCode + ")" : "متاح (" + s.duration + " د)"}</div>
           </button>
         `;
       }).join("");
@@ -876,14 +1054,22 @@
         return `
           <tr>
             <td><strong>${b.code}</strong></td>
-            <td>${b.patientName}<br><small style="color:var(--muted);">${b.phone}</small></td>
+            <td>
+              <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                <span>${b.patientName}</span>
+                <button type="button" class="wa-btn" onclick="sendWhatsAppReminder('${b.code}')" title="إرسال تذكير واتساب">
+                  ${WA_ICON_SVG} واتساب
+                </button>
+              </div>
+              <small style="color:var(--muted);">${b.phone}</small>
+            </td>
             <td>${b.targetHospitalName}<br><small style="color:var(--muted);">من: ${b.refHospital}</small></td>
             <td>${b.scanTitle}<br><small style="color:var(--muted);">${b.urgency}</small></td>
             <td>${b.date}<br><small>${b.startTime} - ${b.endTime}</small></td>
             <td>${pill}</td>
             <td>
               <div style="display:flex; flex-wrap:wrap; gap:4px;">
-                <select onchange="changeBookingStatus('${b.code}', this.value)" style="width:auto; padding:3px 5px; font-size:0.75rem;">
+                <select onchange="changeBookingStatus('${b.code}', this.value)" style="width:auto; padding:3px 5px; font-size:0.74rem;">
                   <option value="booked" ${b.status === "booked" ? "selected" : ""}>محجوز</option>
                   <option value="completed" ${b.status === "completed" ? "selected" : ""}>تم الفحص</option>
                   <option value="no_show" ${b.status === "no_show" ? "selected" : ""}>لم يحضر</option>
@@ -901,11 +1087,13 @@
       renderStats();
       renderHospitalCards();
       renderSlots();
+      renderTomorrowReminders();
       renderBookings();
     }
 
-    document.getElementById("workDate").value = getTodayStr();
+    document.getElementById("workDate").value = getOffsetDateStr(0);
     populateHospitalSelects();
+    saveState();
     renderAll();
   </script>
 </body>
