@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نظام حجز أجهزة الرنين (MRI) - المستشفيات الخمس (كربلاء)</title>
+  <title>نظام حجز أجهزة الرنين (MRI) - مستشفيات كربلاء</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -201,7 +201,6 @@
       padding: 10px 15px; border-radius: 8px; font-size: 0.85rem; display: none; z-index: 999;
     }
 
-    /* نافذة معاينة صورة الوصل للطباعة أو الحفظ كصورة واحدة */
     .img-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -243,8 +242,8 @@
   <header>
     <div class="wrap">
       <div>
-        <h1>نظام حجز أجهزة الرنين (MRI) — المستشفيات الخمس (كربلاء)</h1>
-        <p>أوقات ثابتة تلقائية • انتقال لأقرب يوم فارغ • تذكير واتساب • وصل صورة واحدة بنسختين</p>
+        <h1>نظام حجز أجهزة الرنين (MRI) — مستشفيات كربلاء</h1>
+        <p>ترقيم متسلسل من 1 • انتقال لأقرب يوم فارغ • تذكير واتساب • حفظ الوصل باسم المريض ورقم الحجز</p>
       </div>
       <div class="badge">حفظ دائم بالمتصفح + نسخ احتياطي</div>
     </div>
@@ -351,11 +350,11 @@
                 type="text"
                 id="searchBookingsInput"
                 oninput="renderBookings()"
-                placeholder="بحث بالاسم أو رقم الهاتف أو رمز الحجز..."
+                placeholder="بحث بالاسم أو رقم الهاتف أو رقم الحجز..."
               />
             </div>
             <select id="filterHospital" onchange="renderBookings()" style="width:auto; min-width:190px;">
-              <option value="ALL">كل المستشفيات (5)</option>
+              <option value="ALL">كل المستشفيات</option>
             </select>
           </div>
 
@@ -363,7 +362,7 @@
             <table>
               <thead>
                 <tr>
-                  <th>الرمز</th>
+                  <th>الرقم</th>
                   <th>المريض وواتساب</th>
                   <th>المستشفى المنفذة</th>
                   <th>الفحص</th>
@@ -380,13 +379,15 @@
     </div>
   </div>
 
-  <!-- نافذة عرض صورة الوصل الواحدة للطباعة أو الحفظ -->
   <div class="img-modal-backdrop" id="slipModalBackdrop" onclick="closeSlipModal(event)">
     <div class="img-modal-box" onclick="event.stopPropagation()">
       <div class="img-modal-head">
-        <strong>وصل الحجز (صورة واحدة تحتوي نسختين: حفظ الرنين + المراجع)</strong>
+        <div>
+          <strong>وصل الحجز (صورة واحدة تحتوي نسختين: حفظ الرنين + المراجع)</strong>
+          <div id="slipFileNameHint" style="font-size:0.78rem; color:#475569;"></div>
+        </div>
         <div style="display:flex; gap:8px;">
-          <a id="downloadSlipImgBtn" class="btn btn-success" style="width:auto; text-decoration:none; padding:6px 12px;" download="mri-slip.png">
+          <a id="downloadSlipImgBtn" class="btn btn-success" style="width:auto; text-decoration:none; padding:6px 12px;">
             حفظ الصورة (PNG)
           </a>
           <button type="button" class="btn btn-danger" onclick="closeSlipModal()">إغلاق</button>
@@ -399,14 +400,15 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "mri_karbala_5_hospitals_persistent_data";
+    const STORAGE_KEY = "mri_karbala_hospitals_v5_data";
 
     const HOSPITALS = [
       { id: "h1", name: "مدينة الإمام الحسين الطبية" },
-      { id: "h2", name: "مستشفى الإمام الحسن المجتبى" },
-      { id: "h3", name: "المستشفى التركي" },
-      { id: "h4", name: "مستشفى الهندية العام" },
-      { id: "h5", name: "مستشفى الحسينية العام" }
+      { id: "h2", name: "مدينة الإمام الحسين الطبية 2" },
+      { id: "h3", name: "مستشفى الإمام الحسن المجتبى" },
+      { id: "h4", name: "مستشفى عين التمر" },
+      { id: "h5", name: "مستشفى الهندية العام" },
+      { id: "h6", name: "مستشفى الحسينية العام" }
     ];
 
     const FIXED_TIME_SLOTS = [
@@ -469,6 +471,9 @@
         try {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.slots) && Array.isArray(parsed.bookings)) {
+            if (typeof parsed.nextBookingNumber !== "number" || parsed.nextBookingNumber < 1) {
+              parsed.nextBookingNumber = parsed.bookings.length + 1;
+            }
             return parsed;
           }
         } catch (e) {}
@@ -478,7 +483,7 @@
       HOSPITALS.forEach(h => {
         initialSlots.push(...buildFixedSlotsForHospitalDate(h.id, today));
       });
-      return { slots: initialSlots, bookings: [] };
+      return { slots: initialSlots, bookings: [], nextBookingNumber: 1 };
     }
 
     let state = loadState();
@@ -495,6 +500,13 @@
       el.style.display = "block";
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 3400);
+    }
+
+    function sanitizeFilePart(str) {
+      return (str || "")
+        .trim()
+        .replace(/[\\/:*?"<>|]+/g, " ")
+        .replace(/\s+/g, "_");
     }
 
     function formatIraqPhoneForWa(rawPhone) {
@@ -516,7 +528,7 @@
         `السلام عليكم ورحمة الله وبركاته\n` +
         `تذكير بموعد فحص الرنين المغناطيسي (MRI) ليوم غد:\n` +
         `• المراجع: ${b.patientName}\n` +
-        `• رمز الحجز: ${b.code}\n` +
+        `• رقم الحجز: ${b.code}\n` +
         `• الجهة المُنفِّذة: ${b.targetHospitalName}\n` +
         `• نوع الفحص: ${b.scanTitle}\n` +
         `• التاريخ: ${b.date}\n` +
@@ -539,7 +551,7 @@
       const filterSel = document.getElementById("filterHospital");
 
       refSel.innerHTML = HOSPITALS.map(h => `<option value="${h.name}">${h.name}</option>`).join("");
-      filterSel.innerHTML = `<option value="ALL">كل المستشفيات (5)</option>` +
+      filterSel.innerHTML = `<option value="ALL">كل المستشفيات (${HOSPITALS.length})</option>` +
         HOSPITALS.map(h => `<option value="${h.id}">${h.name}</option>`).join("");
     }
 
@@ -586,7 +598,6 @@
       renderAll();
     }
 
-    // انتقال مباشر لأقرب موعد فارغ عند الضغط على الأيقونة الصغيرة داخل مستطيل المستشفى
     function jumpToNearestFreeSlot(event, hId) {
       event.stopPropagation();
       selectedHospitalId = hId;
@@ -633,8 +644,13 @@
         return;
       }
 
+      if (typeof state.nextBookingNumber !== "number" || state.nextBookingNumber < 1) {
+        state.nextBookingNumber = 1;
+      }
+      const code = String(state.nextBookingNumber);
+      state.nextBookingNumber += 1;
+
       const hosp = HOSPITALS.find(h => h.id === slot.hospitalId);
-      const code = "MRI-" + Math.floor(1000 + Math.random() * 9000);
       slot.bookedByCode = code;
 
       state.bookings.unshift({
@@ -659,7 +675,7 @@
 
       saveState();
       renderAll();
-      showToast(`تم الحجز (${code}) في ${hosp.name} يوم ${slot.date} (${slot.startTime} - ${slot.endTime})`);
+      showToast(`تم تثبيت الحجز رقم (${code}) باسم (${name}) في ${hosp.name}`);
     }
 
     function changeBookingStatus(code, newStatus) {
@@ -668,7 +684,7 @@
       b.status = newStatus;
       saveState();
       renderAll();
-      showToast(`تم تحديث حالة الحجز ${code}`);
+      showToast(`تم تحديث حالة الحجز رقم ${code}`);
     }
 
     function cancelBooking(code) {
@@ -684,10 +700,9 @@
 
       saveState();
       renderAll();
-      showToast(`تم إلغاء الحجز ${code} وإرجاع الموعد متاحاً`);
+      showToast(`تم إلغاء الحجز رقم ${code} وإرجاع الموعد متاحاً`);
     }
 
-    // رسم صورة واحدة (PNG) بقياس ورقة A4 تحتوي على نسختين متكاملتين
     function drawMriWatermarkOnCanvas(ctx, cx, cy, scale) {
       ctx.save();
       ctx.translate(cx, cy);
@@ -696,7 +711,6 @@
       ctx.fillStyle = "rgba(15, 92, 110, 0.04)";
       ctx.lineWidth = 7;
 
-      // حلقة جهاز الرنين
       ctx.beginPath();
       ctx.ellipse(60, -10, 62, 68, 0, 0, Math.PI * 2);
       ctx.stroke();
@@ -706,11 +720,9 @@
       ctx.fill();
       ctx.stroke();
 
-      // قاعدة الجهاز
       ctx.fillRect(20, 58, 80, 11);
       ctx.strokeRect(20, 58, 80, 11);
 
-      // طاولة المريض
       ctx.fillRect(-75, 12, 120, 10);
       ctx.strokeRect(-75, 12, 120, 10);
       ctx.fillRect(-62, 4, 58, 8);
@@ -723,19 +735,16 @@
       const x = 40;
       const w = 1160;
 
-      // إطار النصف
       ctx.save();
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(x, topY, w, height);
 
-      // خلفية مائية خفيفة لجهاز الرنين
       drawMriWatermarkOnCanvas(ctx, x + w * 0.72, topY + height * 0.54, 1.55);
 
       ctx.strokeStyle = "#0f5c6e";
       ctx.lineWidth = 3;
       ctx.strokeRect(x, topY, w, height);
 
-      // شريط العنوان العلوي
       ctx.fillStyle = "#0f5c6e";
       ctx.fillRect(x, topY, w, 54);
 
@@ -751,9 +760,8 @@
 
       ctx.font = "bold 20px Tahoma, Arial, sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText(`رمز: ${b.code}`, x + 20, topY + 35);
+      ctx.fillText(`رقم الحجز: ${b.code}`, x + 20, topY + 35);
 
-      // جدول البيانات
       const boxY = topY + 68;
       const boxH = 126;
       ctx.fillStyle = "rgba(255, 255, 255, 0.84)";
@@ -777,7 +785,6 @@
       ctx.fillText(`نوع الفحص: ${b.scanTitle}`, rightColX, boxY + 106);
       ctx.fillText(`التاريخ والوقت: ${b.date} (${b.startTime} - ${b.endTime})`, leftColX, boxY + 106);
 
-      // بانر الجهة المنفذة بخط كبير وواضح في الأسفل
       const execY = topY + 206;
       const execH = 56;
       ctx.fillStyle = "rgba(224, 242, 254, 0.92)";
@@ -796,7 +803,6 @@
       ctx.textAlign = "left";
       ctx.fillText(b.targetHospitalName, x + 34, execY + 37);
 
-      // تنويه مختصر
       ctx.fillStyle = "#334155";
       ctx.font = "16.5px Tahoma, Arial, sans-serif";
       ctx.textAlign = "right";
@@ -806,7 +812,6 @@
         topY + 286
       );
 
-      // شريط التوقيع والختم
       const signY = topY + height - 48;
       ctx.strokeStyle = "#94a3b8";
       ctx.setLineDash([6, 4]);
@@ -834,7 +839,6 @@
       const b = state.bookings.find(x => x.code === code);
       if (!b) return;
 
-      // أبعاد صفحة A4 بنسبة دقيقة تضمن ظهور نسختين في صورة واحدة
       const canvas = document.createElement("canvas");
       canvas.width = 1240;
       canvas.height = 1754;
@@ -843,10 +847,8 @@
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // النصف الأول: حفظ قسم الرنين
       drawHalfSlipOnCanvas(ctx, b, 36, 815, "نسخة حفظ قسم الرنين", "تبقى في قسم الرنين");
 
-      // خط القص الوسطي
       ctx.save();
       ctx.strokeStyle = "#64748b";
       ctx.lineWidth = 2;
@@ -863,16 +865,21 @@
       ctx.fillText("خط القص — نصف الورقة", 620, 882);
       ctx.restore();
 
-      // النصف الثاني: نسخة المراجع (توقّع وتُختم وتُعطى للمراجع)
       drawHalfSlipOnCanvas(ctx, b, 903, 815, "نسخة المراجع (موقّعة ومختومة)", "تُسلّم للمراجع");
 
       const dataUrl = canvas.toDataURL("image/png");
+      const safeName = sanitizeFilePart(b.patientName) || "مراجع";
+      const safeCode = sanitizeFilePart(b.code) || "رقم";
+      const fileName = `وصل_رنين_${safeCode}_${safeName}.png`;
+
       const imgEl = document.getElementById("generatedSlipImg");
       const dlBtn = document.getElementById("downloadSlipImgBtn");
+      const hintEl = document.getElementById("slipFileNameHint");
 
       imgEl.src = dataUrl;
       dlBtn.href = dataUrl;
-      dlBtn.download = `وصل-رنين-${b.code}.png`;
+      dlBtn.download = fileName;
+      hintEl.textContent = `اسم الملف عند الحفظ: ${fileName}`;
 
       document.getElementById("slipModalBackdrop").style.display = "flex";
     }
@@ -903,6 +910,9 @@
           if (!Array.isArray(parsed.slots) || !Array.isArray(parsed.bookings)) {
             return showToast("ملف النسخة الاحتياطية غير مطابق للنظام");
           }
+          if (typeof parsed.nextBookingNumber !== "number" || parsed.nextBookingNumber < 1) {
+            parsed.nextBookingNumber = parsed.bookings.length + 1;
+          }
           state = parsed;
           selectedSlotId = null;
           ensureSlotsForDate(document.getElementById("workDate").value || getOffsetDateStr(0));
@@ -918,13 +928,14 @@
     }
 
     function resetAllData() {
-      if (!confirm("هل تريد تصفير جميع الفترات والحجوزات والعودة لجدول اليوم الافتراضي؟")) return;
+      if (!confirm("هل تريد تصفير جميع الفترات والحجوزات وإعادة الترقيم إلى 1؟")) return;
       localStorage.removeItem(STORAGE_KEY);
       state = loadState();
+      state.nextBookingNumber = 1;
       selectedSlotId = null;
       saveState();
       renderAll();
-      showToast("تمت إعادة الضبط");
+      showToast("تمت إعادة الضبط وبدأ الترقيم من 1");
     }
 
     function renderTomorrowReminders() {
@@ -944,7 +955,7 @@
       listEl.innerHTML = tomorrowBookings.map(b => `
         <div class="tomorrow-item">
           <div>
-            <strong>${b.patientName}</strong>
+            <strong>${b.patientName}</strong> <small style="color:var(--muted);">(#${b.code})</small>
             <button type="button" class="wa-btn" onclick="sendWhatsAppReminder('${b.code}')" title="إرسال تذكير واتساب">
               ${WA_ICON_SVG} تذكير
             </button>
@@ -1021,7 +1032,7 @@
             ${isBooked ? "disabled title='محجوز'" : `onclick="selectSlot('${s.id}')"`}
           >
             ${s.startTime} - ${s.endTime}
-            <div style="font-size:0.7rem; font-weight:400;">${isBooked ? "محجوز (" + s.bookedByCode + ")" : "متاح (30 د)"}</div>
+            <div style="font-size:0.7rem; font-weight:400;">${isBooked ? "محجوز (#" + s.bookedByCode + ")" : "متاح (30 د)"}</div>
           </button>
         `;
       }).join("");
@@ -1053,7 +1064,7 @@
 
         return `
           <tr>
-            <td><strong>${b.code}</strong></td>
+            <td><strong>#${b.code}</strong></td>
             <td>
               <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                 <span>${b.patientName}</span>
