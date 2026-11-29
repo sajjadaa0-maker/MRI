@@ -106,16 +106,36 @@
     }
 
     .hosp-summary {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 9px; margin-bottom: 10px;
     }
     .hosp-chip {
       border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
       background: #f8fafc; cursor: pointer; text-align: right;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
     }
     .hosp-chip.active { border-color: var(--primary); background: #e0f2fe; }
     .hosp-chip .name { font-weight: 700; font-size: 0.84rem; color: var(--primary-dark); }
     .hosp-chip .meta { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+    .nearest-icon-btn {
+      background: #ffffff;
+      border: 1px solid #0f5c6e;
+      color: #0f5c6e;
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .nearest-icon-btn:hover {
+      background: #0f5c6e;
+      color: #ffffff;
+    }
 
     .slots-box {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
@@ -155,6 +175,18 @@
       font-size: 0.78rem;
     }
 
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .search-input-wrap {
+      flex: 1;
+      min-width: 210px;
+    }
+
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: right; }
     th { background: #f8fafc; color: var(--muted); }
@@ -169,202 +201,41 @@
       padding: 10px 15px; border-radius: 8px; font-size: 0.85rem; display: none; z-index: 999;
     }
 
-    /* ============================================================
-       ورقة طباعة واحدة مقسومة إلى نصفين (حفظ الرنين + نسخة المراجع)
-       ============================================================ */
-    #printArea {
-      display: none;
-    }
-
-    .split-page {
-      width: 100%;
-      max-width: 780px;
-      margin: 0 auto;
-      background: #ffffff;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-
-    .half-slip {
-      position: relative;
-      border: 1.5px solid #0f5c6e;
-      border-radius: 9px;
-      overflow: hidden;
-      background: #ffffff;
-    }
-
-    .half-watermark {
-      position: absolute;
+    /* نافذة معاينة صورة الوصل للطباعة أو الحفظ كصورة واحدة */
+    .img-modal-backdrop {
+      position: fixed;
       inset: 0;
-      display: flex;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
       align-items: center;
       justify-content: center;
-      pointer-events: none;
-      opacity: 0.08;
-      z-index: 0;
+      padding: 16px;
+      z-index: 1000;
     }
-
-    .half-watermark svg {
-      width: 58%;
-      max-width: 290px;
-      height: auto;
-    }
-
-    .half-content {
-      position: relative;
-      z-index: 1;
-    }
-
-    .half-top {
-      background: linear-gradient(135deg, #093b47, #0f5c6e);
-      color: #ffffff;
-      padding: 6px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .half-top-title {
-      font-size: 0.9rem;
-      font-weight: 700;
-      margin: 0;
-    }
-
-    .half-copy-tag {
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      padding: 1px 8px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .half-code {
-      font-size: 0.84rem;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.14);
-      padding: 1px 8px;
-      border-radius: 6px;
-      white-space: nowrap;
-    }
-
-    .half-main {
-      padding: 7px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .info-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 3px 12px;
-      font-size: 0.79rem;
-      background: rgba(255, 255, 255, 0.78);
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 5px 9px;
-    }
-
-    .executor-banner {
-      border: 1.5px solid #0f5c6e;
-      background: rgba(240, 249, 255, 0.9);
-      border-radius: 7px;
-      padding: 5px 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .executor-label {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: #093b47;
-    }
-
-    .executor-name {
-      font-size: 1.02rem;
-      font-weight: 800;
-      color: #0f5c6e;
-    }
-
-    .half-note {
-      font-size: 0.71rem;
-      color: #1e293b;
-      background: rgba(248, 250, 252, 0.86);
-      border-right: 3px solid #0f5c6e;
-      padding: 3px 7px;
-    }
-
-    .half-sign-bar {
-      border-top: 1px dashed #94a3b8;
-      padding: 5px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.74rem;
-      color: #0f172a;
-      background: rgba(248, 250, 252, 0.92);
-    }
-
-    .cut-divider {
-      border-top: 1.5px dashed #475569;
-      position: relative;
-      text-align: center;
-      margin: 4px 0;
-      height: 0;
-    }
-
-    .cut-divider span {
-      position: relative;
-      top: -9px;
+    .img-modal-box {
       background: #ffffff;
-      padding: 0 8px;
-      font-size: 0.68rem;
-      color: #475569;
-      font-weight: 600;
+      border-radius: 12px;
+      max-width: 740px;
+      width: 100%;
+      max-height: 92vh;
+      overflow: auto;
+      padding: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     }
-
-    @media print {
-      @page {
-        size: A4 portrait;
-        margin: 6mm;
-      }
-      html, body {
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #ffffff !important;
-        height: auto !important;
-      }
-      body * {
-        visibility: hidden;
-      }
-      #printArea, #printArea * {
-        visibility: visible;
-      }
-      #printArea {
-        display: block !important;
-        position: static !important;
-        width: 100% !important;
-        background: #ffffff !important;
-      }
-      .split-page {
-        width: 100% !important;
-        max-width: 100% !important;
-        gap: 6px !important;
-        page-break-inside: avoid;
-        break-inside: avoid;
-      }
-      .half-slip {
-        page-break-inside: avoid;
-        break-inside: avoid;
-      }
+    .img-modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .img-modal-box img {
+      width: 100%;
+      height: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      display: block;
     }
   </style>
 </head>
@@ -373,7 +244,7 @@
     <div class="wrap">
       <div>
         <h1>نظام حجز أجهزة الرنين (MRI) — المستشفيات الخمس (كربلاء)</h1>
-        <p>أوقات ثابتة تلقائية لكل الأيام • انتقال ذكي لأقرب يوم فارغ • تذكير واتساب • طباعة نص ورقة</p>
+        <p>أوقات ثابتة تلقائية • انتقال لأقرب يوم فارغ • تذكير واتساب • وصل صورة واحدة بنسختين</p>
       </div>
       <div class="badge">حفظ دائم بالمتصفح + نسخ احتياطي</div>
     </div>
@@ -383,18 +254,17 @@
     <div class="stats" id="statsBar"></div>
 
     <div class="grid">
-      <!-- العمود الأيمن: التاريخ، اختيار المستشفى، الموعد، بيانات المريض، التذكير والنسخ الاحتياطي -->
       <div>
         <div class="card">
           <h2>1. تاريخ الحجز واختيار المستشفى والموعد</h2>
 
           <div class="form-group">
-            <label>تاريخ الحجز (يُحدَّث تلقائياً لأقرب يوم فارغ عند اختيار مستشفى ممتلئة)</label>
+            <label>تاريخ الحجز (يتحدث تلقائياً لأقرب يوم فارغ عند اختيار مستشفى ممتلئة أو الضغط على أيقونة أقرب فارغ)</label>
             <input type="date" id="workDate" onchange="onDateChange()" />
           </div>
 
           <div class="form-group">
-            <label>المستشفى المُنفِّذة للفحص (اضغط لاختيارها):</label>
+            <label>المستشفى المُنفِّذة للفحص (اضغط لاختيارها أو اضغط أيقونة "أقرب فارغ"):</label>
             <div class="hosp-summary" id="hospitalCards"></div>
           </div>
 
@@ -446,7 +316,6 @@
           </button>
         </div>
 
-        <!-- إعدادات التذكير والنسخ الاحتياطي -->
         <div class="card">
           <h2>2. إعدادات التذكير والنسخ الاحتياطي</h2>
 
@@ -472,12 +341,20 @@
         </div>
       </div>
 
-      <!-- العمود الأيسر: سجل الحجوزات -->
       <div>
         <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
-            <h2 style="margin:0; border:none; padding:0;">3. سجل الحجوزات ومتابعة الحالة</h2>
-            <select id="filterHospital" onchange="renderBookings()" style="width:auto;">
+          <h2 style="margin-bottom:10px;">3. سجل الحجوزات ومتابعة الحالة</h2>
+
+          <div class="filter-bar">
+            <div class="search-input-wrap">
+              <input
+                type="text"
+                id="searchBookingsInput"
+                oninput="renderBookings()"
+                placeholder="بحث بالاسم أو رقم الهاتف أو رمز الحجز..."
+              />
+            </div>
+            <select id="filterHospital" onchange="renderBookings()" style="width:auto; min-width:190px;">
               <option value="ALL">كل المستشفيات (5)</option>
             </select>
           </div>
@@ -503,8 +380,22 @@
     </div>
   </div>
 
-  <!-- منطقة الطباعة: ورقة واحدة مقسومة إلى نصفين -->
-  <div id="printArea"></div>
+  <!-- نافذة عرض صورة الوصل الواحدة للطباعة أو الحفظ -->
+  <div class="img-modal-backdrop" id="slipModalBackdrop" onclick="closeSlipModal(event)">
+    <div class="img-modal-box" onclick="event.stopPropagation()">
+      <div class="img-modal-head">
+        <strong>وصل الحجز (صورة واحدة تحتوي نسختين: حفظ الرنين + المراجع)</strong>
+        <div style="display:flex; gap:8px;">
+          <a id="downloadSlipImgBtn" class="btn btn-success" style="width:auto; text-decoration:none; padding:6px 12px;" download="mri-slip.png">
+            حفظ الصورة (PNG)
+          </a>
+          <button type="button" class="btn btn-danger" onclick="closeSlipModal()">إغلاق</button>
+        </div>
+      </div>
+      <img id="generatedSlipImg" alt="وصل حجز الرنين" />
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -518,7 +409,6 @@
       { id: "h5", name: "مستشفى الحسينية العام" }
     ];
 
-    // جدول أوقات ثابت (من 08:30 إلى 14:00 كل 30 دقيقة = 11 فترة)
     const FIXED_TIME_SLOTS = [
       ["08:30", "09:00"],
       ["09:00", "09:30"],
@@ -536,20 +426,6 @@
     const WA_ICON_SVG = `
       <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M20.52 3.48A11.82 11.82 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.88 11.88 0 0 0 5.77 1.47h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.47-8.43zm-8.44 18.33h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.29c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 7c0 5.45-4.44 9.89-9.84 9.89zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
-      </svg>
-    `;
-
-    const MRI_WATERMARK_SVG = `
-      <svg viewBox="0 0 520 340" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <ellipse cx="320" cy="155" rx="115" ry="125" stroke="#0f5c6e" stroke-width="14"/>
-        <ellipse cx="320" cy="155" rx="82" ry="90" stroke="#0f5c6e" stroke-width="8"/>
-        <ellipse cx="320" cy="155" rx="54" ry="60" fill="#0f5c6e" fill-opacity="0.12" stroke="#0f5c6e" stroke-width="5"/>
-        <rect x="235" y="275" width="170" height="22" rx="6" stroke="#0f5c6e" stroke-width="8"/>
-        <path d="M270 275L290 250H350L370 275" stroke="#0f5c6e" stroke-width="8" stroke-linejoin="round"/>
-        <rect x="65" y="182" width="245" height="18" rx="6" fill="#0f5c6e" fill-opacity="0.15" stroke="#0f5c6e" stroke-width="7"/>
-        <rect x="85" y="168" width="120" height="14" rx="5" stroke="#0f5c6e" stroke-width="5"/>
-        <path d="M115 200V295M265 200V295" stroke="#0f5c6e" stroke-width="8" stroke-linecap="round"/>
-        <path d="M95 295H135M245 295H285" stroke="#0f5c6e" stroke-width="8" stroke-linecap="round"/>
       </svg>
     `;
 
@@ -571,7 +447,6 @@
       }));
     }
 
-    // يضمن وجود الفترات الثابتة لأي تاريخ ومستشفى دون تكرار أو فقدان حجوزات
     function ensureSlotsForDate(dateStr, hospitalId = null) {
       if (!dateStr) return;
       const targets = hospitalId ? HOSPITALS.filter(h => h.id === hospitalId) : HOSPITALS;
@@ -673,7 +548,6 @@
       return state.slots.some(s => s.hospitalId === hospitalId && s.date === dateStr && !s.bookedByCode);
     }
 
-    // يبحث عن أقرب تاريخ فيه فترة متاحة للمستشفى بدءاً من التاريخ المحدد
     function findNearestAvailableDate(hospitalId, startDateStr) {
       const base = startDateStr || getOffsetDateStr(0);
       for (let offset = 0; offset <= 365; offset++) {
@@ -704,12 +578,28 @@
       if (result.shifted) {
         dateInput.value = result.date;
         const hospName = HOSPITALS.find(h => h.id === hId)?.name || "";
-        showToast(`اليوم السابق ممتلئ في ${hospName} — تم الانتقال لأقرب يوم فارغ: ${result.date}`);
+        showToast(`اليوم الحالي ممتلئ في ${hospName} — تم الانتقال لأقرب يوم فارغ: ${result.date}`);
       } else {
         ensureSlotsForDate(result.date, hId);
       }
 
       renderAll();
+    }
+
+    // انتقال مباشر لأقرب موعد فارغ عند الضغط على الأيقونة الصغيرة داخل مستطيل المستشفى
+    function jumpToNearestFreeSlot(event, hId) {
+      event.stopPropagation();
+      selectedHospitalId = hId;
+      selectedSlotId = null;
+
+      const dateInput = document.getElementById("workDate");
+      const currentDate = dateInput.value || getOffsetDateStr(0);
+      const result = findNearestAvailableDate(hId, currentDate);
+      dateInput.value = result.date;
+
+      const hospName = HOSPITALS.find(h => h.id === hId)?.name || "";
+      renderAll();
+      showToast(`أقرب موعد فارغ لـ (${hospName}) هو يوم: ${result.date}`);
     }
 
     function selectSlot(slotId) {
@@ -797,59 +687,199 @@
       showToast(`تم إلغاء الحجز ${code} وإرجاع الموعد متاحاً`);
     }
 
-    function buildHalfSlipHtml(b, copyTitle, footerRightText) {
-      return `
-        <div class="half-slip">
-          <div class="half-watermark">${MRI_WATERMARK_SVG}</div>
-          <div class="half-content">
-            <div class="half-top">
-              <p class="half-top-title">استمارة إحالة وحجز فحص رنين مغناطيسي (MRI)</p>
-              <span class="half-copy-tag">${copyTitle}</span>
-              <span class="half-code">رمز: ${b.code}</span>
-            </div>
+    // رسم صورة واحدة (PNG) بقياس ورقة A4 تحتوي على نسختين متكاملتين
+    function drawMriWatermarkOnCanvas(ctx, cx, cy, scale) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+      ctx.strokeStyle = "rgba(15, 92, 110, 0.085)";
+      ctx.fillStyle = "rgba(15, 92, 110, 0.04)";
+      ctx.lineWidth = 7;
 
-            <div class="half-main">
-              <div class="info-grid">
-                <div><strong>المريض:</strong> ${b.patientName}</div>
-                <div><strong>الهاتف:</strong> ${b.phone}</div>
-                <div><strong>المستشفى المُحِيلة:</strong> ${b.refHospital}</div>
-                <div><strong>الأولوية:</strong> ${b.urgency}</div>
-                <div><strong>نوع الفحص:</strong> ${b.scanTitle}</div>
-                <div><strong>التاريخ والوقت:</strong> ${b.date} (${b.startTime} - ${b.endTime})</div>
-              </div>
+      // حلقة جهاز الرنين
+      ctx.beginPath();
+      ctx.ellipse(60, -10, 62, 68, 0, 0, Math.PI * 2);
+      ctx.stroke();
 
-              <div class="executor-banner">
-                <span class="executor-label">الجهة المُنفِّذة للرنين (المحال إليها):</span>
-                <span class="executor-name">${b.targetHospitalName}</span>
-              </div>
+      ctx.beginPath();
+      ctx.ellipse(60, -10, 32, 36, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
 
-              <div class="half-note">
-                تنويه: الحضور قبل الموعد بـ 20 دقيقة، إزالة المعادن والأجهزة الإلكترونية، وإبراز هذه الاستمارة عند المراجعة.
-              </div>
-            </div>
+      // قاعدة الجهاز
+      ctx.fillRect(20, 58, 80, 11);
+      ctx.strokeRect(20, 58, 80, 11);
 
-            <div class="half-sign-bar">
-              <span>توقيع الموظف / المشغّل: ....................</span>
-              <span>الختم الرسمي: ....................</span>
-              <span>${footerRightText}</span>
-            </div>
-          </div>
-        </div>
-      `;
+      // طاولة المريض
+      ctx.fillRect(-75, 12, 120, 10);
+      ctx.strokeRect(-75, 12, 120, 10);
+      ctx.fillRect(-62, 4, 58, 8);
+      ctx.strokeRect(-62, 4, 58, 8);
+
+      ctx.restore();
+    }
+
+    function drawHalfSlipOnCanvas(ctx, b, topY, height, copyLabel, footerLabel) {
+      const x = 40;
+      const w = 1160;
+
+      // إطار النصف
+      ctx.save();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(x, topY, w, height);
+
+      // خلفية مائية خفيفة لجهاز الرنين
+      drawMriWatermarkOnCanvas(ctx, x + w * 0.72, topY + height * 0.54, 1.55);
+
+      ctx.strokeStyle = "#0f5c6e";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x, topY, w, height);
+
+      // شريط العنوان العلوي
+      ctx.fillStyle = "#0f5c6e";
+      ctx.fillRect(x, topY, w, 54);
+
+      ctx.direction = "rtl";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 23px Tahoma, Arial, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("استمارة إحالة وحجز فحص رنين مغناطيسي (MRI)", x + w - 20, topY + 35);
+
+      ctx.font = "bold 18px Tahoma, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(copyLabel, x + w * 0.5, topY + 34);
+
+      ctx.font = "bold 20px Tahoma, Arial, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(`رمز: ${b.code}`, x + 20, topY + 35);
+
+      // جدول البيانات
+      const boxY = topY + 68;
+      const boxH = 126;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.84)";
+      ctx.fillRect(x + 18, boxY, w - 36, boxH);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x + 18, boxY, w - 36, boxH);
+
+      const rightColX = x + w - 34;
+      const leftColX = x + w * 0.48;
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "19px Tahoma, Arial, sans-serif";
+      ctx.textAlign = "right";
+
+      ctx.fillText(`المريض: ${b.patientName}`, rightColX, boxY + 34);
+      ctx.fillText(`الهاتف: ${b.phone}`, leftColX, boxY + 34);
+
+      ctx.fillText(`المستشفى المُحِيلة: ${b.refHospital}`, rightColX, boxY + 70);
+      ctx.fillText(`الأولوية: ${b.urgency}`, leftColX, boxY + 70);
+
+      ctx.fillText(`نوع الفحص: ${b.scanTitle}`, rightColX, boxY + 106);
+      ctx.fillText(`التاريخ والوقت: ${b.date} (${b.startTime} - ${b.endTime})`, leftColX, boxY + 106);
+
+      // بانر الجهة المنفذة بخط كبير وواضح في الأسفل
+      const execY = topY + 206;
+      const execH = 56;
+      ctx.fillStyle = "rgba(224, 242, 254, 0.92)";
+      ctx.fillRect(x + 18, execY, w - 36, execH);
+      ctx.strokeStyle = "#0f5c6e";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x + 18, execY, w - 36, execH);
+
+      ctx.fillStyle = "#093b47";
+      ctx.font = "bold 20px Tahoma, Arial, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("الجهة المُنفِّذة للرنين (المحال إليها):", rightColX, execY + 36);
+
+      ctx.fillStyle = "#0f5c6e";
+      ctx.font = "bold 27px Tahoma, Arial, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(b.targetHospitalName, x + 34, execY + 37);
+
+      // تنويه مختصر
+      ctx.fillStyle = "#334155";
+      ctx.font = "16.5px Tahoma, Arial, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(
+        "تنويه: الحضور قبل الموعد بـ 20 دقيقة، إزالة المعادن والأجهزة الإلكترونية، وإبراز هذه الاستمارة عند المراجعة.",
+        rightColX,
+        topY + 286
+      );
+
+      // شريط التوقيع والختم
+      const signY = topY + height - 48;
+      ctx.strokeStyle = "#94a3b8";
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x + 18, signY - 12);
+      ctx.lineTo(x + w - 18, signY - 12);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 17px Tahoma, Arial, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("توقيع الموظف / المشغّل: .......................", rightColX, signY + 14);
+
+      ctx.textAlign = "center";
+      ctx.fillText("الختم الرسمي: .......................", x + w * 0.52, signY + 14);
+
+      ctx.textAlign = "left";
+      ctx.fillText(footerLabel, x + 34, signY + 14);
+
+      ctx.restore();
     }
 
     function printSlip(code) {
       const b = state.bookings.find(x => x.code === code);
       if (!b) return;
 
-      document.getElementById("printArea").innerHTML = `
-        <div class="split-page">
-          ${buildHalfSlipHtml(b, "نسخة حفظ قسم الرنين", "تبقى في قسم الرنين")}
-          <div class="cut-divider"><span>خط القص — نصف الورقة</span></div>
-          ${buildHalfSlipHtml(b, "نسخة المراجع (موقّعة ومختومة)", "تُسلّم للمراجع")}
-        </div>
-      `;
-      window.print();
+      // أبعاد صفحة A4 بنسبة دقيقة تضمن ظهور نسختين في صورة واحدة
+      const canvas = document.createElement("canvas");
+      canvas.width = 1240;
+      canvas.height = 1754;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // النصف الأول: حفظ قسم الرنين
+      drawHalfSlipOnCanvas(ctx, b, 36, 815, "نسخة حفظ قسم الرنين", "تبقى في قسم الرنين");
+
+      // خط القص الوسطي
+      ctx.save();
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 6]);
+      ctx.beginPath();
+      ctx.moveTo(40, 877);
+      ctx.lineTo(1200, 877);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#475569";
+      ctx.font = "bold 16px Tahoma, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillRect(545, 862, 150, 28);
+      ctx.fillText("خط القص — نصف الورقة", 620, 882);
+      ctx.restore();
+
+      // النصف الثاني: نسخة المراجع (توقّع وتُختم وتُعطى للمراجع)
+      drawHalfSlipOnCanvas(ctx, b, 903, 815, "نسخة المراجع (موقّعة ومختومة)", "تُسلّم للمراجع");
+
+      const dataUrl = canvas.toDataURL("image/png");
+      const imgEl = document.getElementById("generatedSlipImg");
+      const dlBtn = document.getElementById("downloadSlipImgBtn");
+
+      imgEl.src = dataUrl;
+      dlBtn.href = dataUrl;
+      dlBtn.download = `وصل-رنين-${b.code}.png`;
+
+      document.getElementById("slipModalBackdrop").style.display = "flex";
+    }
+
+    function closeSlipModal(event) {
+      if (event && event.target !== document.getElementById("slipModalBackdrop")) return;
+      document.getElementById("slipModalBackdrop").style.display = "none";
     }
 
     function exportBackup() {
@@ -954,10 +984,21 @@
         const isActive = h.id === selectedHospitalId;
 
         return `
-          <button type="button" class="hosp-chip ${isActive ? "active" : ""}" onclick="selectHospital('${h.id}')">
-            <div class="name">${h.name}</div>
-            <div class="meta">المتاح: <strong>${free}</strong> من ${hSlots.length} فترة</div>
-          </button>
+          <div class="hosp-chip ${isActive ? "active" : ""}" onclick="selectHospital('${h.id}')">
+            <div>
+              <div class="name">${h.name}</div>
+              <div class="meta">المتاح: <strong>${free}</strong> من ${hSlots.length} فترة</div>
+            </div>
+            <button
+              type="button"
+              class="nearest-icon-btn"
+              title="الانتقال لأقرب موعد حجز فارغ"
+              onclick="jumpToNearestFreeSlot(event, '${h.id}')"
+            >
+              <span>⏭</span>
+              <span>أقرب فارغ</span>
+            </button>
+          </div>
         `;
       }).join("");
     }
@@ -988,11 +1029,20 @@
 
     function renderBookings() {
       const filter = document.getElementById("filterHospital").value;
+      const query = (document.getElementById("searchBookingsInput")?.value || "").trim().toLowerCase();
       const tbody = document.getElementById("bookingsTableBody");
-      const list = state.bookings.filter(b => filter === "ALL" || b.targetHospitalId === filter);
+
+      const list = state.bookings.filter(b => {
+        const matchesHospital = filter === "ALL" || b.targetHospitalId === filter;
+        const matchesQuery = !query ||
+          (b.patientName && b.patientName.toLowerCase().includes(query)) ||
+          (b.phone && b.phone.toLowerCase().includes(query)) ||
+          (b.code && b.code.toLowerCase().includes(query));
+        return matchesHospital && matchesQuery;
+      });
 
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">لا توجد حجوزات مسجلة حالياً</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">لا توجد حجوزات مطابقة للبحث أو الفلتر</td></tr>`;
         return;
       }
 
