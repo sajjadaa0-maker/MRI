@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>النظام الموحد لحجز أجهزة الرنين (MRI) - كربلاء</title>
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --primary: #0f5c6e;
+      --primary-dark: #0a3f4c;
+      --accent: #1b8a6b;
+      --warn: #c97a16;
+      --danger: #b83232;
+      --text: #1c2833;
+      --muted: #5d6d7e;
+      --border: #dce4ec;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 20px 24px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    header .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .badge-env {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 22px auto;
+      padding: 0 16px 40px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .stat-card .label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .stat-card .value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-top: 4px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.35fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+      color: var(--primary-dark);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+    }
+
+    .btn-accent:hover {
+      opacity: 0.92;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .availability-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .hosp-slot-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fafBFD;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hosp-slot-box.best {
+      border-color: var(--accent);
+      background: #f2fbf8;
+    }
+
+    .hosp-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .tag-best {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+
+    .slot-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    th {
+      background: #f4f7fa;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .s-booked {
+      background: #e6f4ea;
+      color: #137333;
+    }
+
+    .s-completed {
+      background: #e8f0fe;
+      color: #1967d2;
+    }
+
+    .s-noshow {
+      background: #fce8e6;
+      color: #c5221f;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: var(--primary-dark);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+      font-size: 0.88rem;
+      display: none;
+      z-index: 999;
+    }
+
+    .section-mt {
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div>
+        <h1>النظام الموحد لتوزيع مواعيد أجهزة الرنين المغناطيسي (MRI)</h1>
+        <p>نموذج تجريبي لموازنة الأحمال بين مستشفيات محافظة كربلاء المقدسة</p>
+      </div>
+      <div class="badge-env">نموذج أولي (Prototype) • بيانات تجريبية</div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- المؤشرات -->
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <div class="main-grid">
+      <!-- عمود إنشاء إحالة ومقارنة المواعيد -->
+      <div>
+        <div class="card">
+          <h2>1. تسجيل طلب إحالة ومقارنة أقرب المواعيد</h2>
+          <div class="form-group">
+            <label for="patientName">اسم المريض الثلاثي</label>
+            <input type="text" id="patientName" placeholder="مثال: علي حسين كاظم" />
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label for="phone">رقم الهاتف</label>
+              <input type="text" id="phone" placeholder="07700000000" />
+            </div>
+            <div class="form-group">
+              <label for="urgency">درجة الاستعجال</label>
+              <select id="urgency">
+                <option value="روتيني">روتيني</option>
+                <option value="عاجل">عاجل</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label for="refHospital">المستشفى المُحِيلة</label>
+              <select id="refHospital">
+                <option value="مستشفى الإمام الحسن المجتبى">مستشفى الإمام الحسن المجتبى</option>
+                <option value="المستشفى التركي">المستشفى التركي</option>
+                <option value="مدينة الإمام الحسين الطبية">مدينة الإمام الحسين الطبية</option>
+                <option value="مستشفى الهندية العام">مستشفى الهندية العام</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="scanType">نوع فحص الرنين</label>
+              <select id="scanType" onchange="renderAvailability()">
+                <option value="رنين الدماغ (Brain MRI)|30">رنين الدماغ (30 دقيقة)</option>
+                <option value="رنين الفقرات القطنية (Lumbar)|35">رنين الفقرات القطنية (35 دقيقة)</option>
+                <option value="رنين الفقرات العنقية (Cervical)|30">رنين الفقرات العنقية (30 دقيقة)</option>
+                <option value="رنين الركبة / مفصل (Joint)|30">رنين الركبة / مفصل (30 دقيقة)</option>
+                <option value="رنين بمادة ملونة (Contrast)|45">رنين بمادة ملونة (45 دقيقة)</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" onclick="renderAvailability()">
+            البحث عن أقرب المواعيد المتاحة في جميع المستشفيات
+          </button>
+
+          <div class="availability-list" id="availabilityList"></div>
+        </div>
+      </div>
+
+      <!-- عمود جدول المواعيد المحجوزة وإدارة السعة -->
+      <div>
+        <div class="card">
+          <div class="toolbar">
+            <h2 style="margin:0; border:none; padding:0;">2. سجل الحجوزات الموحدة وتوزيع الأحمال</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="filterHospital" onchange="renderBookings()" style="width:auto;">
+                <option value="ALL">كل المستشفيات</option>
+                <option value="مدينة الإمام الحسين الطبية">مدينة الإمام الحسين الطبية</option>
+                <option value="مستشفى الإمام الحسن المجتبى">مستشفى الإمام الحسن المجتبى</option>
+                <option value="المستشفى التركي">المستشفى التركي</option>
+                <option value="مستشفى الهندية العام">مستشفى الهندية العام</option>
+              </select>
+              <button class="btn btn-outline" onclick="addDaySlots()">+ إضافة يوم مواعيد جديد</button>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>رمز الحجز</th>
+                  <th>المريض</th>
+                  <th>الفحص</th>
+                  <th>المستشفى المنفِّذة</th>
+                  <th>الموعد</th>
+                  <th>الحالة</th>
+                  <th>إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="bookingsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card section-mt">
+          <h2>3. نسبة إشغال أجهزة الرنين حسب المستشفى</h2>
+          <div id="loadBreakdown"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const HOSPITALS = [
+      { id: "h1", name: "مدينة الإمام الحسين الطبية", dailyCapacity: 18 },
+      { id: "h2", name: "مستشفى الإمام الحسن المجتبى", dailyCapacity: 14 },
+      { id: "h3", name: "المستشفى التركي", dailyCapacity: 14 },
+      { id: "h4", name: "مستشفى الهندية العام", dailyCapacity: 12 }
+    ];
+
+    let currentDayOffset = 0;
+
+    function formatDate(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return d.toISOString().split("T")[0];
+    }
+
+    // توليد فترات زمنية أولية لكل مستشفى
+    let slots = [];
+    function generateSlotsForDay(offset) {
+      const dateStr = formatDate(offset);
+      const baseTimes = [
+        "08:30", "09:05", "09:40", "10:15", "10:50", "11:25",
+        "12:00", "12:35", "13:10", "13:45", "14:20", "14:55",
+        "15:30", "16:05", "16:40", "17:15", "17:50", "18:25"
+      ];
+
+      HOSPITALS.forEach((h, hIdx) => {
+        const count = h.dailyCapacity;
+        for (let i = 0; i < count; i++) {
+          // محاكاة زخم أعلى في مستشفى الحسين وقلة أعداد في مستشفيات أخرى
+          let preBooked = false;
+          if (h.id === "h1" && offset === 0 && i < 15) preBooked = true;
+          if (h.id === "h1" && offset === 1 && i < 12) preBooked = true;
+          if (h.id === "h2" && offset === 0 && i < 5) preBooked = true;
+          if (h.id === "h3" && offset === 0 && i < 4) preBooked = true;
+          if (h.id === "h4" && offset === 0 && i < 3) preBooked = true;
+
+          slots.push({
+            id: `${h.id}-${dateStr}-${i}`,
+            hospitalId: h.id,
+            hospitalName: h.name,
+            date: dateStr,
+            time: baseTimes[i] || "19:00",
+            booked: preBooked
+          });
+        }
+      });
+    }
+
+    let bookings = [
+      {
+        code: "MRI-1041",
+        patient: "حيدر جاسم محمد",
+        phone: "07801234567",
+        refHospital: "مدينة الإمام الحسين الطبية",
+        targetHospital: "مستشفى الإمام الحسن المجتبى",
+        scanTitle: "رنين الدماغ (Brain MRI)",
+        duration: 30,
+        urgency: "روتيني",
+        date: formatDate(0),
+        time: "08:30",
+        status: "booked"
+      },
+      {
+        code: "MRI-1042",
+        patient: "زهراء كريم عبد",
+        phone: "07719876543",
+        refHospital: "مدينة الإمام الحسين الطبية",
+        targetHospital: "المستشفى التركي",
+        scanTitle: "رنين الفقرات القطنية (Lumbar)",
+        duration: 35,
+        urgency: "عاجل",
+        date: formatDate(0),
+        time: "09:05",
+        status: "completed"
+      }
+    ];
+
+    function init() {
+      generateSlotsForDay(0);
+      generateSlotsForDay(1);
+      currentDayOffset = 1;
+      renderAvailability();
+      renderBookings();
+      renderStats();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.style.display = "none";
+      }, 3200);
+    }
+
+    function addDaySlots() {
+      currentDayOffset += 1;
+      generateSlotsForDay(currentDayOffset);
+      renderAvailability();
+      renderStats();
+      showToast(`تمت إضافة مواعيد يوم ${formatDate(currentDayOffset)} لجميع المستشفيات`);
+    }
+
+    function getEarliestSlotForHospital(hospitalId) {
+      return slots
+        .filter(s => s.hospitalId === hospitalId && !s.booked)
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0] || null;
+    }
+
+    function renderAvailability() {
+      const listEl = document.getElementById("availabilityList");
+      const [scanTitle, durationStr] = document.getElementById("scanType").value.split("|");
+      const duration = Number(durationStr);
+
+      const candidates = HOSPITALS.map(h => {
+        const slot = getEarliestSlotForHospital(h.id);
+        const freeCount = slots.filter(s => s.hospitalId === h.id && !s.booked).length;
+        return { hospital: h, slot, freeCount };
+      });
+
+      // ترتيب حسب أقرب موعد متاح
+      candidates.sort((a, b) => {
+        if (!a.slot && !b.slot) return 0;
+        if (!a.slot) return 1;
+        if (!b.slot) return -1;
+        return (a.slot.date + a.slot.time).localeCompare(b.slot.date + b.slot.time);
+      });
+
+      const bestHospitalId = candidates[0] && candidates[0].slot ? candidates[0].hospital.id : null;
+
+      listEl.innerHTML = candidates.map(item => {
+        const isBest = item.slot && item.hospital.id === bestHospitalId;
+        if (!item.slot) {
+          return `
+            <div class="hosp-slot-box">
+              <div>
+                <div class="hosp-name">${item.hospital.name}</div>
+                <div class="slot-meta">لا توجد مواعيد شاغرة حالياً — يمكنك إضافة يوم جديد</div>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="hosp-slot-box ${isBest ? "best" : ""}">
+            <div>
+              <div class="hosp-name">
+                ${item.hospital.name}
+                ${isBest ? `<span class="tag-best">الأقرب موعداً</span>` : ""}
+              </div>
+              <div class="slot-meta">
+                أقرب موعد: <strong>${item.slot.date}</strong> الساعة <strong>${item.slot.time}</strong>
+                • المدة التقديرية: ${duration} دقيقة • المتاح حالياً: ${item.freeCount} موعد
+              </div>
+            </div>
+            <button class="btn btn-accent" onclick="confirmBooking('${item.slot.id}', '${item.hospital.name}', '${item.slot.date}', '${item.slot.time}', '${scanTitle}', ${duration})">
+              تثبيت الحجز
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function confirmBooking(slotId, targetHospital, date, time, scanTitle, duration) {
+      const patient = document.getElementById("patientName").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const refHospital = document.getElementById("refHospital").value;
+      const urgency = document.getElementById("urgency").value;
+
+      if (!patient) {
+        showToast("يرجى إدخال اسم المريض أولاً قبل تثبيت الحجز");
+        document.getElementById("patientName").focus();
+        return;
+      }
+
+      const slot = slots.find(s => s.id === slotId);
+      if (!slot || slot.booked) {
+        showToast("هذا الموعد لم يعد متاحاً، تم تحديث القائمة");
+        renderAvailability();
+        return;
+      }
+
+      slot.booked = true;
+      const code = "MRI-" + Math.floor(1050 + Math.random() * 8900);
+
+      bookings.unshift({
+        code,
+        patient,
+        phone: phone || "غير مسجل",
+        refHospital,
+        targetHospital,
+        scanTitle,
+        duration,
+        urgency,
+        date,
+        time,
+        status: "booked"
+      });
+
+      document.getElementById("patientName").value = "";
+      document.getElementById("phone").value = "";
+
+      renderAvailability();
+      renderBookings();
+      renderStats();
+      showToast(`تم تثبيت الحجز (${code}) للمريض ${patient} في ${targetHospital}`);
+    }
+
+    function updateStatus(code, newStatus) {
+      const b = bookings.find(item => item.code === code);
+      if (b) {
+        b.status = newStatus;
+        renderBookings();
+        renderStats();
+        showToast(`تم تحديث حالة الحجز ${code}`);
+      }
+    }
+
+    function renderBookings() {
+      const filter = document.getElementById("filterHospital").value;
+      const tbody = document.getElementById("bookingsBody");
+
+      const list = bookings.filter(b => filter === "ALL" || b.targetHospital === filter);
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">لا توجد حجوزات مطابقة للفلتر</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(b => {
+        let statusBadge = `<span class="status-pill s-booked">محجوز</span>`;
+        if (b.status === "completed") statusBadge = `<span class="status-pill s-completed">تم الفحص</span>`;
+        if (b.status === "no_show") statusBadge = `<span class="status-pill s-noshow">لم يحضر</span>`;
+
+        return `
+          <tr>
+            <td><strong>${b.code}</strong></td>
+            <td>
+              <div>${b.patient}</div>
+              <small style="color:var(--muted);">من: ${b.refHospital}</small>
+            </td>
+            <td>${b.scanTitle} (${b.urgency})</td>
+            <td>${b.targetHospital}</td>
+            <td>${b.date}<br><small>${b.time}</small></td>
+            <td>${statusBadge}</td>
+            <td>
+              <select onchange="updateStatus('${b.code}', this.value)" style="width:auto; padding:4px 6px; font-size:0.78rem;">
+                <option value="booked" ${b.status === "booked" ? "selected" : ""}>محجوز</option>
+                <option value="completed" ${b.status === "completed" ? "selected" : ""}>تم الفحص</option>
+                <option value="no_show" ${b.status === "no_show" ? "selected" : ""}>لم يحضر</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderStats() {
+      const totalSlots = slots.length;
+      const bookedSlots = slots.filter(s => s.booked).length;
+      const freeSlots = totalSlots - bookedSlots;
+      const occupancy = totalSlots ? Math.round((bookedSlots / totalSlots) * 100) : 0;
+
+      document.getElementById("statsGrid").innerHTML = `
+        <div class="stat-card">
+          <div class="label">إجمالي المواعيد المجدولة</div>
+          <div class="value">${totalSlots}</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">المواعيد المحجوزة</div>
+          <div class="value">${bookedSlots}</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">المواعيد المتاحة حالياً</div>
+          <div class="value" style="color:var(--accent);">${freeSlots}</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">نسبة الإشغال الكلية</div>
+          <div class="value">${occupancy}%</div>
+        </div>
+      `;
+
+      const breakdownEl = document.getElementById("loadBreakdown");
+      breakdownEl.innerHTML = HOSPITALS.map(h => {
+        const hSlots = slots.filter(s => s.hospitalId === h.id);
+        const hBooked = hSlots.filter(s => s.booked).length;
+        const pct = hSlots.length ? Math.round((hBooked / hSlots.length) * 100) : 0;
+        return `
+          <div style="margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px;">
+              <strong>${h.name}</strong>
+              <span>${hBooked} / ${hSlots.length} (${pct}%)</span>
+            </div>
+            <div style="height:8px; background:#e9eff5; border-radius:999px; overflow:hidden;">
+              <div style="width:${pct}%; height:100%; background:${pct > 80 ? "var(--warn)" : "var(--primary)"};"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    init();
+  </script>
+</body>
+</html>
