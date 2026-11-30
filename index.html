@@ -236,6 +236,12 @@
       border-radius: 8px;
       display: block;
     }
+
+    .login-backdrop { position: fixed; inset: 0; background: rgba(9,59,71,0.94); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 16px; }
+    .login-card { background: #fff; border-radius: 12px; padding: 22px; width: 100%; max-width: 360px; }
+    .login-card h2 { margin: 0 0 12px; color: var(--primary-dark); }
+    .login-card input { margin-bottom: 10px; direction: ltr; text-align: left; }
+    #loginErr { color: var(--danger); font-size: 0.82rem; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -245,7 +251,7 @@
         <h1>نظام حجز أجهزة الرنين (MRI) — مستشفيات كربلاء</h1>
         <p>ترقيم متسلسل من 1 • انتقال لأقرب يوم فارغ • تذكير واتساب • حفظ الوصل باسم المريض ورقم الحجز</p>
       </div>
-      <div class="badge">حفظ دائم بالمتصفح + نسخ احتياطي</div>
+      <div class="badge"><span id="userBadge">—</span> <button class="btn btn-outline" type="button" onclick="doLogout()" style="margin-inline-start:8px;">خروج</button></div>
     </div>
   </header>
 
@@ -325,17 +331,9 @@
 
           <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
 
-          <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <button class="btn btn-outline" type="button" onclick="exportBackup()">
-              حفظ نسخة احتياطية (JSON)
-            </button>
-            <label class="btn btn-outline" style="margin:0; cursor:pointer;">
-              استرجاع نسخة احتياطية
-              <input type="file" accept=".json" onchange="importBackup(event)" style="display:none;" />
-            </label>
-            <button class="btn btn-danger" type="button" onclick="resetAllData()">
-              تصفير البيانات
-            </button>
+          <div id="adminTools" style="display:none; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-outline" type="button" onclick="exportBackup()">حفظ نسخة احتياطية (JSON)</button>
+            <button class="btn btn-outline" type="button" onclick="toggleClosedDay()">إغلاق / فتح اليوم المحدد (عطلة)</button>
           </div>
         </div>
       </div>
@@ -356,6 +354,7 @@
             <select id="filterHospital" onchange="renderBookings()" style="width:auto; min-width:190px;">
               <option value="ALL">كل المستشفيات</option>
             </select>
+            <select id="filterScope" onchange="renderBookings()" style="width:auto;"><option value="day">اليوم المحدد</option><option value="all">كل المحمّل</option></select>
           </div>
 
           <div style="overflow-x:auto;">
@@ -397,10 +396,41 @@
     </div>
   </div>
 
+  <div class="login-backdrop" id="loginBox">
+    <div class="login-card">
+      <h2>تسجيل الدخول</h2>
+      <input type="email" id="loginEmail" placeholder="البريد / اسم المستخدم" autocomplete="username" />
+      <input type="password" id="loginPass" placeholder="كلمة المرور" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" />
+      <button class="btn btn-success" type="button" onclick="doLogin()">دخول</button>
+      <div id="loginErr"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <script>
-    const STORAGE_KEY = "mri_karbala_hospitals_v5_data";
+
+    const firebaseConfig = { apiKey: "PASTE_API_KEY", authDomain: "PROJECT_ID.firebaseapp.com", projectId: "PROJECT_ID", appId: "PASTE_APP_ID" };
+    const CLOSED_WEEKDAYS = [5];   // أيام العطل الأسبوعية (0=الأحد ... 5=الجمعة، 6=السبت)
+    const DAYS_AFTER = 120;        // أقصى مدى للحجز المسبق
+    const $ = id => document.getElementById(id);
+    let db, auth, profile = null, bookings = [], bookingsMap = new Map(), closedDates = [], unsubs = [], busy = false;
+    let selectedHospitalId = HOSPITALS[0].id, selectedSlotId = null;
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const pad = n => String(n).padStart(2, "0");
+    function getOffsetDateStr(o = 0, base = null) {
+      const d = base ? new Date(base + "T12:00:00") : new Date();
+      d.setDate(d.getDate() + o);
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+    }
+    const slotId = (h, date, st) => `${h}_${date}_${st.replace(":", "")}`;
+    const slotsFor = (h, date) => FIXED_TIME_SLOTS.map(([s, e]) => ({ id: slotId(h, date, s), hospitalId: h, date, startTime: s, endTime: e }));
+    const isClosed = date => closedDates.includes(date) || CLOSED_WEEKDAYS.includes(new Date(date + "T12:00:00").getDay());
+    const freeCount = (h, date) => isClosed(date) ? 0 : slotsFor(h, date).filter(s => !bookingsMap.has(s.id)).length;
+    const canModify = b => profile && (profile.role === "admin" || profile.hospitalId === b.targetHospitalId || profile.hospitalId === b.createdByHospital);
 
     const HOSPITALS = [
       { id: "h1", name: "مدينة الإمام الحسين الطبية" },
@@ -430,70 +460,6 @@
         <path d="M20.52 3.48A11.82 11.82 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.88 11.88 0 0 0 5.77 1.47h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.47-8.43zm-8.44 18.33h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.29c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 7c0 5.45-4.44 9.89-9.84 9.89zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
       </svg>
     `;
-
-    function getOffsetDateStr(offsetDays = 0, baseDateStr = null) {
-      const d = baseDateStr ? new Date(baseDateStr + "T00:00:00") : new Date();
-      d.setDate(d.getDate() + offsetDays);
-      return d.toISOString().split("T")[0];
-    }
-
-    function buildFixedSlotsForHospitalDate(hospitalId, dateStr) {
-      return FIXED_TIME_SLOTS.map(([startTime, endTime], idx) => ({
-        id: `${hospitalId}-${dateStr}-${startTime}-${endTime}-${idx}`,
-        hospitalId,
-        date: dateStr,
-        startTime,
-        endTime,
-        duration: 30,
-        bookedByCode: null
-      }));
-    }
-
-    function ensureSlotsForDate(dateStr, hospitalId = null) {
-      if (!dateStr) return;
-      const targets = hospitalId ? HOSPITALS.filter(h => h.id === hospitalId) : HOSPITALS;
-      let added = false;
-
-      targets.forEach(h => {
-        const exists = state.slots.some(s => s.date === dateStr && s.hospitalId === h.id);
-        if (!exists) {
-          state.slots.push(...buildFixedSlotsForHospitalDate(h.id, dateStr));
-          added = true;
-        }
-      });
-
-      if (added) saveState();
-    }
-
-    function loadState() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.slots) && Array.isArray(parsed.bookings)) {
-            if (typeof parsed.nextBookingNumber !== "number" || parsed.nextBookingNumber < 1) {
-              parsed.nextBookingNumber = parsed.bookings.length + 1;
-            }
-            return parsed;
-          }
-        } catch (e) {}
-      }
-      const today = getOffsetDateStr(0);
-      const initialSlots = [];
-      HOSPITALS.forEach(h => {
-        initialSlots.push(...buildFixedSlotsForHospitalDate(h.id, today));
-      });
-      return { slots: initialSlots, bookings: [], nextBookingNumber: 1 };
-    }
-
-    let state = loadState();
-    let selectedHospitalId = HOSPITALS[0].id;
-    let selectedSlotId = null;
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -501,14 +467,12 @@
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 3400);
     }
-
     function sanitizeFilePart(str) {
       return (str || "")
         .trim()
         .replace(/[\\/:*?"<>|]+/g, " ")
         .replace(/\s+/g, "_");
     }
-
     function formatIraqPhoneForWa(rawPhone) {
       if (!rawPhone) return "";
       let digits = rawPhone.replace(/\D/g, "");
@@ -518,9 +482,8 @@
       else if (digits.startsWith("7") && digits.length === 10) digits = "964" + digits;
       return digits;
     }
-
     function sendWhatsAppReminder(code) {
-      const b = state.bookings.find(x => x.code === code);
+      const b = bookings.find(x => x.code === code);
       if (!b) return;
 
       const waPhone = formatIraqPhoneForWa(b.phone);
@@ -545,7 +508,6 @@
       }
       window.open(url, "_blank", "noopener,noreferrer");
     }
-
     function populateHospitalSelects() {
       const refSel = document.getElementById("refHospital");
       const filterSel = document.getElementById("filterHospital");
@@ -554,155 +516,6 @@
       filterSel.innerHTML = `<option value="ALL">كل المستشفيات (${HOSPITALS.length})</option>` +
         HOSPITALS.map(h => `<option value="${h.id}">${h.name}</option>`).join("");
     }
-
-    function hasFreeSlotInHospitalDate(hospitalId, dateStr) {
-      ensureSlotsForDate(dateStr, hospitalId);
-      return state.slots.some(s => s.hospitalId === hospitalId && s.date === dateStr && !s.bookedByCode);
-    }
-
-    function findNearestAvailableDate(hospitalId, startDateStr) {
-      const base = startDateStr || getOffsetDateStr(0);
-      for (let offset = 0; offset <= 365; offset++) {
-        const candidateDate = getOffsetDateStr(offset, base);
-        if (hasFreeSlotInHospitalDate(hospitalId, candidateDate)) {
-          return { date: candidateDate, shifted: offset > 0 };
-        }
-      }
-      return { date: base, shifted: false };
-    }
-
-    function onDateChange() {
-      const dateStr = document.getElementById("workDate").value;
-      if (!dateStr) return;
-      ensureSlotsForDate(dateStr);
-      selectedSlotId = null;
-      renderAll();
-    }
-
-    function selectHospital(hId) {
-      selectedHospitalId = hId;
-      selectedSlotId = null;
-
-      const dateInput = document.getElementById("workDate");
-      const currentDate = dateInput.value || getOffsetDateStr(0);
-      const result = findNearestAvailableDate(hId, currentDate);
-
-      if (result.shifted) {
-        dateInput.value = result.date;
-        const hospName = HOSPITALS.find(h => h.id === hId)?.name || "";
-        showToast(`اليوم الحالي ممتلئ في ${hospName} — تم الانتقال لأقرب يوم فارغ: ${result.date}`);
-      } else {
-        ensureSlotsForDate(result.date, hId);
-      }
-
-      renderAll();
-    }
-
-    function jumpToNearestFreeSlot(event, hId) {
-      event.stopPropagation();
-      selectedHospitalId = hId;
-      selectedSlotId = null;
-
-      const dateInput = document.getElementById("workDate");
-      const currentDate = dateInput.value || getOffsetDateStr(0);
-      const result = findNearestAvailableDate(hId, currentDate);
-      dateInput.value = result.date;
-
-      const hospName = HOSPITALS.find(h => h.id === hId)?.name || "";
-      renderAll();
-      showToast(`أقرب موعد فارغ لـ (${hospName}) هو يوم: ${result.date}`);
-    }
-
-    function selectSlot(slotId) {
-      selectedSlotId = slotId;
-      renderSlots();
-    }
-
-    function createBooking() {
-      const name = document.getElementById("patientName").value.trim();
-      const phone = document.getElementById("patientPhone").value.trim();
-      const urgency = document.getElementById("urgency").value;
-      const refHospital = document.getElementById("refHospital").value;
-      const scanTitle = document.getElementById("scanType").value;
-
-      if (!name) {
-        showToast("أدخل اسم المريض أولاً");
-        document.getElementById("patientName").focus();
-        return;
-      }
-
-      if (!selectedSlotId) {
-        showToast("اختر فترة زمنية متاحة أولاً");
-        return;
-      }
-
-      const slot = state.slots.find(s => s.id === selectedSlotId);
-      if (!slot || slot.bookedByCode) {
-        showToast("هذه الفترة غير متاحة");
-        selectedSlotId = null;
-        renderAll();
-        return;
-      }
-
-      if (typeof state.nextBookingNumber !== "number" || state.nextBookingNumber < 1) {
-        state.nextBookingNumber = 1;
-      }
-      const code = String(state.nextBookingNumber);
-      state.nextBookingNumber += 1;
-
-      const hosp = HOSPITALS.find(h => h.id === slot.hospitalId);
-      slot.bookedByCode = code;
-
-      state.bookings.unshift({
-        code,
-        patientName: name,
-        phone: phone || "غير مذكور",
-        urgency,
-        refHospital,
-        targetHospitalId: slot.hospitalId,
-        targetHospitalName: hosp ? hosp.name : slot.hospitalId,
-        scanTitle,
-        date: slot.date,
-        startTime: slot.startTime,
-        endTime: slot.endTime,
-        slotId: slot.id,
-        status: "booked"
-      });
-
-      document.getElementById("patientName").value = "";
-      document.getElementById("patientPhone").value = "";
-      selectedSlotId = null;
-
-      saveState();
-      renderAll();
-      showToast(`تم تثبيت الحجز رقم (${code}) باسم (${name}) في ${hosp.name}`);
-    }
-
-    function changeBookingStatus(code, newStatus) {
-      const b = state.bookings.find(x => x.code === code);
-      if (!b) return;
-      b.status = newStatus;
-      saveState();
-      renderAll();
-      showToast(`تم تحديث حالة الحجز رقم ${code}`);
-    }
-
-    function cancelBooking(code) {
-      const idx = state.bookings.findIndex(x => x.code === code);
-      if (idx === -1) return;
-      const b = state.bookings[idx];
-
-      const slot = state.slots.find(s => s.id === b.slotId);
-      if (slot) slot.bookedByCode = null;
-
-      state.bookings.splice(idx, 1);
-      if (selectedSlotId === b.slotId) selectedSlotId = null;
-
-      saveState();
-      renderAll();
-      showToast(`تم إلغاء الحجز رقم ${code} وإرجاع الموعد متاحاً`);
-    }
-
     function drawMriWatermarkOnCanvas(ctx, cx, cy, scale) {
       ctx.save();
       ctx.translate(cx, cy);
@@ -836,7 +649,7 @@
     }
 
     function printSlip(code) {
-      const b = state.bookings.find(x => x.code === code);
+      const b = bookings.find(x => x.code === code);
       if (!b) return;
 
       const canvas = document.createElement("canvas");
@@ -883,231 +696,248 @@
 
       document.getElementById("slipModalBackdrop").style.display = "flex";
     }
-
     function closeSlipModal(event) {
       if (event && event.target !== document.getElementById("slipModalBackdrop")) return;
       document.getElementById("slipModalBackdrop").style.display = "none";
     }
 
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `mri-karbala-backup-${getOffsetDateStr(0)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("تم تحميل ملف النسخة الاحتياطية بنجاح");
+    function findNearestAvailableDate(h, start) {
+      const base = start || getOffsetDateStr(0);
+      for (let o = 0; o <= DAYS_AFTER; o++) {
+        const d = getOffsetDateStr(o, base);
+        if (d > $("workDate").max) break;
+        if (freeCount(h, d) > 0) return { date: d, shifted: o > 0 };
+      }
+      return { date: base, shifted: false };
     }
-
-    function importBackup(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (!Array.isArray(parsed.slots) || !Array.isArray(parsed.bookings)) {
-            return showToast("ملف النسخة الاحتياطية غير مطابق للنظام");
-          }
-          if (typeof parsed.nextBookingNumber !== "number" || parsed.nextBookingNumber < 1) {
-            parsed.nextBookingNumber = parsed.bookings.length + 1;
-          }
-          state = parsed;
-          selectedSlotId = null;
-          ensureSlotsForDate(document.getElementById("workDate").value || getOffsetDateStr(0));
-          saveState();
-          renderAll();
-          showToast("تم استرجاع البيانات بنجاح");
-        } catch (err) {
-          showToast("تعذّر قراءة ملف النسخة الاحتياطية");
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = "";
-    }
-
-    function resetAllData() {
-      if (!confirm("هل تريد تصفير جميع الفترات والحجوزات وإعادة الترقيم إلى 1؟")) return;
-      localStorage.removeItem(STORAGE_KEY);
-      state = loadState();
-      state.nextBookingNumber = 1;
-      selectedSlotId = null;
-      saveState();
+    function onDateChange() { if (!$("workDate").value) return; selectedSlotId = null; renderAll(); }
+    function selectHospital(h) {
+      selectedHospitalId = h; selectedSlotId = null;
+      const inp = $("workDate");
+      const r = findNearestAvailableDate(h, inp.value || getOffsetDateStr(0));
+      if (r.shifted) {
+        inp.value = r.date;
+        showToast(`اليوم ممتلئ في ${HOSPITALS.find(x => x.id === h).name} — تم الانتقال لأقرب يوم فارغ: ${r.date}`);
+      }
       renderAll();
-      showToast("تمت إعادة الضبط وبدأ الترقيم من 1");
+    }
+    function jumpToNearestFreeSlot(ev, h) {
+      ev.stopPropagation(); selectedHospitalId = h; selectedSlotId = null;
+      const inp = $("workDate");
+      const r = findNearestAvailableDate(h, inp.value || getOffsetDateStr(0));
+      inp.value = r.date; renderAll();
+      showToast(`أقرب موعد فارغ لـ (${HOSPITALS.find(x => x.id === h).name}) هو يوم: ${r.date}`);
+    }
+    function selectSlot(id) { selectedSlotId = id; renderSlots(); }
+
+    async function createBooking() {
+      if (busy || !profile) return;
+      const name = $("patientName").value.trim().replace(/\s+/g, " ");
+      const phone = $("patientPhone").value.trim();
+      const digits = phone.replace(/\D/g, "");
+      const today = getOffsetDateStr(0);
+      if (name.split(" ").length < 3) { showToast("اكتب الاسم الثلاثي للمريض"); $("patientName").focus(); return; }
+      if (phone && !/^(07\d{9}|9647\d{9}|7\d{9})$/.test(digits)) { showToast("رقم الهاتف غير صحيح (مثال: 07701234567)"); return; }
+      if (!selectedSlotId) { showToast("اختر فترة زمنية متاحة أولاً"); return; }
+      const date = $("workDate").value;
+      const slot = slotsFor(selectedHospitalId, date).find(s => s.id === selectedSlotId);
+      if (!slot || isClosed(date)) { showToast("هذه الفترة غير متاحة"); return; }
+      if (date < today) { showToast("لا يمكن الحجز في تاريخ سابق"); return; }
+      const dup = bookings.find(b => b.status === "booked" && b.date >= today &&
+        (b.patientName === name || (digits && String(b.phone).replace(/\D/g, "") === digits)));
+      if (dup && !confirm(`يوجد حجز قائم لمريض مشابه (#${dup.code} بتاريخ ${dup.date}). هل تريد المتابعة؟`)) return;
+
+      const hosp = HOSPITALS.find(h => h.id === slot.hospitalId);
+      const ref = db.collection("bookings").doc(slot.id), cref = db.doc("meta/counter");
+      busy = true;
+      try {
+        const code = await db.runTransaction(async t => {
+          const [s, c] = await Promise.all([t.get(ref), t.get(cref)]);
+          if (s.exists) throw new Error("TAKEN");
+          const n = c.exists ? c.data().next : 1;
+          t.set(cref, { next: n + 1 });
+          t.set(ref, {
+            code: String(n), patientName: name, phone: phone || "غير مذكور",
+            urgency: $("urgency").value, refHospital: $("refHospital").value,
+            targetHospitalId: slot.hospitalId, targetHospitalName: hosp.name,
+            scanTitle: $("scanType").value, date: slot.date, startTime: slot.startTime, endTime: slot.endTime,
+            slotId: slot.id, status: "booked",
+            createdBy: profile.name, createdByHospital: profile.hospitalId || "admin",
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          return String(n);
+        });
+        $("patientName").value = ""; $("patientPhone").value = ""; selectedSlotId = null;
+        showToast(`تم تثبيت الحجز رقم (${code}) باسم (${name}) في ${hosp.name}`);
+      } catch (e) {
+        selectedSlotId = null;
+        showToast(e.message === "TAKEN" ? "سبقك موظف آخر إلى هذه الفترة، اختر فترة أخرى" : "تعذّر الحفظ، تحقق من الإنترنت والصلاحيات");
+      } finally { busy = false; renderAll(); }
+    }
+
+    async function changeBookingStatus(code, status) {
+      const b = bookings.find(x => x.code === code);
+      if (!b || !canModify(b)) { showToast("لا تملك صلاحية تعديل هذا الحجز"); renderAll(); return; }
+      try {
+        await db.collection("bookings").doc(b.slotId).update({ status, updatedBy: profile.name, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        showToast(`تم تحديث حالة الحجز رقم ${code}`);
+      } catch (e) { showToast("تعذّر تحديث الحالة"); renderAll(); }
+    }
+
+    async function cancelBooking(code) {
+      const b = bookings.find(x => x.code === code);
+      if (!b) return;
+      if (!canModify(b)) { showToast("لا تملك صلاحية إلغاء هذا الحجز"); return; }
+      if (!confirm(`إلغاء الحجز #${b.code} للمريض ${b.patientName}؟ يُحفظ الحجز في الأرشيف وتصبح الفترة متاحة.`)) return;
+      try {
+        const batch = db.batch(), ts = firebase.firestore.FieldValue.serverTimestamp();
+        batch.set(db.collection("archive").doc(), { ...b, status: "cancelled", cancelledBy: profile.name, cancelledAt: ts });
+        batch.delete(db.collection("bookings").doc(b.slotId));
+        await batch.commit();
+        showToast(`تم إلغاء الحجز رقم ${code} وإرجاع الموعد متاحاً`);
+      } catch (e) { showToast("تعذّر الإلغاء"); }
+    }
+
+    async function toggleClosedDay() {
+      const d = $("workDate").value; if (!d) return;
+      const op = closedDates.includes(d) ? "arrayRemove" : "arrayUnion";
+      try {
+        await db.doc("meta/settings").set({ closedDates: firebase.firestore.FieldValue[op](d) }, { merge: true });
+        showToast(op === "arrayUnion" ? `تم إغلاق يوم ${d}` : `تم فتح يوم ${d}`);
+      } catch (e) { showToast("تعذّر تغيير حالة اليوم"); }
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(bookings, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = `mri-karbala-backup-${getOffsetDateStr(0)}.json`; a.click();
+      URL.revokeObjectURL(a.href); showToast("تم تحميل النسخة الاحتياطية (الحجوزات المحمّلة حالياً)");
     }
 
     function renderTomorrowReminders() {
-      const baseDate = document.getElementById("workDate").value || getOffsetDateStr(0);
-      const tomorrowStr = getOffsetDateStr(1, baseDate);
-
-      document.getElementById("tomorrowDateLabel").textContent = tomorrowStr;
-      const listEl = document.getElementById("tomorrowRemindersList");
-
-      const tomorrowBookings = state.bookings.filter(b => b.date === tomorrowStr && b.status === "booked");
-
-      if (!tomorrowBookings.length) {
-        listEl.innerHTML = `<div style="color:var(--muted); font-size:0.82rem;">لا توجد حجوزات مسجلة ليوم (${tomorrowStr}) حتى الآن.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = tomorrowBookings.map(b => `
+      const tomorrowStr = getOffsetDateStr(1, $("workDate").value || getOffsetDateStr(0));
+      $("tomorrowDateLabel").textContent = tomorrowStr;
+      const list = bookings.filter(b => b.date === tomorrowStr && b.status === "booked");
+      $("tomorrowRemindersList").innerHTML = !list.length
+        ? `<div style="color:var(--muted); font-size:0.82rem;">لا توجد حجوزات مسجلة ليوم (${tomorrowStr}) حتى الآن.</div>`
+        : list.map(b => `
         <div class="tomorrow-item">
           <div>
-            <strong>${b.patientName}</strong> <small style="color:var(--muted);">(#${b.code})</small>
-            <button type="button" class="wa-btn" onclick="sendWhatsAppReminder('${b.code}')" title="إرسال تذكير واتساب">
-              ${WA_ICON_SVG} تذكير
-            </button>
-            <div class="tomorrow-meta">
-              ${b.targetHospitalName} • ${b.startTime} - ${b.endTime} • هاتف: ${b.phone}
-            </div>
+            <strong>${esc(b.patientName)}</strong> <small style="color:var(--muted);">(#${esc(b.code)})</small>
+            <button type="button" class="wa-btn" onclick="sendWhatsAppReminder('${esc(b.code)}')">${WA_ICON_SVG} تذكير</button>
+            <div class="tomorrow-meta">${esc(b.targetHospitalName)} • ${b.startTime} - ${b.endTime} • هاتف: ${esc(b.phone)}</div>
           </div>
-          <div style="display:flex; gap:5px;">
-            <button type="button" class="btn btn-danger" onclick="cancelBooking('${b.code}')">إلغاء / تفريغ لعاجل</button>
-          </div>
-        </div>
-      `).join("");
+          ${canModify(b) ? `<button type="button" class="btn btn-danger" onclick="cancelBooking('${esc(b.code)}')">إلغاء / تفريغ لعاجل</button>` : ""}
+        </div>`).join("");
     }
 
     function renderStats() {
-      const dateStr = document.getElementById("workDate").value;
-      const daySlots = state.slots.filter(s => s.date === dateStr);
-      const bookedCount = daySlots.filter(s => s.bookedByCode).length;
-      const freeCount = daySlots.length - bookedCount;
-      const totalBookings = state.bookings.filter(b => b.date === dateStr).length;
-
-      document.getElementById("statsBar").innerHTML = `
-        <div class="stat"><div class="k">إجمالي الفترات في اليوم</div><div class="v">${daySlots.length}</div></div>
-        <div class="stat"><div class="k">الفترات المتاحة</div><div class="v" style="color:var(--accent);">${freeCount}</div></div>
-        <div class="stat"><div class="k">الفترات المحجوزة</div><div class="v">${bookedCount}</div></div>
-        <div class="stat"><div class="k">حجوزات هذا اليوم</div><div class="v" style="color:#1e40af;">${totalBookings}</div></div>
-      `;
+      const d = $("workDate").value, total = isClosed(d) ? 0 : HOSPITALS.length * FIXED_TIME_SLOTS.length;
+      const booked = bookings.filter(b => b.date === d).length;
+      $("statsBar").innerHTML = `
+        <div class="stat"><div class="k">إجمالي الفترات في اليوم</div><div class="v">${total}</div></div>
+        <div class="stat"><div class="k">الفترات المتاحة</div><div class="v" style="color:var(--accent);">${Math.max(total - booked, 0)}</div></div>
+        <div class="stat"><div class="k">الفترات المحجوزة</div><div class="v">${booked}</div></div>
+        <div class="stat"><div class="k">${isClosed(d) ? "اليوم مُغلق" : "حالة اليوم"}</div><div class="v" style="color:#1e40af;">${isClosed(d) ? "عطلة" : "مفتوح"}</div></div>`;
     }
 
     function renderHospitalCards() {
-      const dateStr = document.getElementById("workDate").value;
-      const wrap = document.getElementById("hospitalCards");
-
-      wrap.innerHTML = HOSPITALS.map(h => {
-        const hSlots = state.slots.filter(s => s.date === dateStr && s.hospitalId === h.id);
-        const free = hSlots.filter(s => !s.bookedByCode).length;
-        const isActive = h.id === selectedHospitalId;
-
-        return `
-          <div class="hosp-chip ${isActive ? "active" : ""}" onclick="selectHospital('${h.id}')">
-            <div>
-              <div class="name">${h.name}</div>
-              <div class="meta">المتاح: <strong>${free}</strong> من ${hSlots.length} فترة</div>
-            </div>
-            <button
-              type="button"
-              class="nearest-icon-btn"
-              title="الانتقال لأقرب موعد حجز فارغ"
-              onclick="jumpToNearestFreeSlot(event, '${h.id}')"
-            >
-              <span>⏭</span>
-              <span>أقرب فارغ</span>
-            </button>
-          </div>
-        `;
-      }).join("");
+      const d = $("workDate").value;
+      $("hospitalCards").innerHTML = HOSPITALS.map(h => `
+        <div class="hosp-chip ${h.id === selectedHospitalId ? "active" : ""}" onclick="selectHospital('${h.id}')">
+          <div><div class="name">${h.name}</div>
+          <div class="meta">المتاح: <strong>${freeCount(h.id, d)}</strong> من ${isClosed(d) ? 0 : FIXED_TIME_SLOTS.length} فترة</div></div>
+          <button type="button" class="nearest-icon-btn" title="الانتقال لأقرب موعد حجز فارغ" onclick="jumpToNearestFreeSlot(event, '${h.id}')"><span>⏭</span><span>أقرب فارغ</span></button>
+        </div>`).join("");
     }
 
     function renderSlots() {
-      const dateStr = document.getElementById("workDate").value;
-      const container = document.getElementById("slotsContainer");
-
-      const hSlots = state.slots
-        .filter(s => s.date === dateStr && s.hospitalId === selectedHospitalId)
-        .sort((a, b) => a.startTime.localeCompare(b.startTime));
-
-      container.innerHTML = hSlots.map(s => {
-        const isBooked = Boolean(s.bookedByCode);
-        const isSelected = selectedSlotId === s.id && !isBooked;
-        return `
-          <button
-            type="button"
-            class="slot-btn ${isSelected ? "selected" : ""}"
-            ${isBooked ? "disabled title='محجوز'" : `onclick="selectSlot('${s.id}')"`}
-          >
-            ${s.startTime} - ${s.endTime}
-            <div style="font-size:0.7rem; font-weight:400;">${isBooked ? "محجوز (#" + s.bookedByCode + ")" : "متاح (30 د)"}</div>
-          </button>
-        `;
+      const d = $("workDate").value;
+      if (isClosed(d)) { $("slotsContainer").innerHTML = `<div style="color:var(--danger); font-weight:700;">هذا اليوم عطلة / مُغلق للحجز</div>`; return; }
+      $("slotsContainer").innerHTML = slotsFor(selectedHospitalId, d).map(s => {
+        const bk = bookingsMap.get(s.id), sel = selectedSlotId === s.id && !bk;
+        return `<button type="button" class="slot-btn ${sel ? "selected" : ""}" ${bk ? "disabled title='محجوز'" : `onclick="selectSlot('${s.id}')"`}>
+          ${s.startTime} - ${s.endTime}
+          <div style="font-size:0.7rem; font-weight:400;">${bk ? "محجوز (#" + esc(bk.code) + ")" : "متاح (30 د)"}</div></button>`;
       }).join("");
     }
 
     function renderBookings() {
-      const filter = document.getElementById("filterHospital").value;
-      const query = (document.getElementById("searchBookingsInput")?.value || "").trim().toLowerCase();
-      const tbody = document.getElementById("bookingsTableBody");
-
-      const list = state.bookings.filter(b => {
-        const matchesHospital = filter === "ALL" || b.targetHospitalId === filter;
-        const matchesQuery = !query ||
-          (b.patientName && b.patientName.toLowerCase().includes(query)) ||
-          (b.phone && b.phone.toLowerCase().includes(query)) ||
-          (b.code && b.code.toLowerCase().includes(query));
-        return matchesHospital && matchesQuery;
-      });
-
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">لا توجد حجوزات مطابقة للبحث أو الفلتر</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = list.map(b => {
+      const f = $("filterHospital").value, scope = $("filterScope").value, d = $("workDate").value;
+      const q = ($("searchBookingsInput").value || "").trim().toLowerCase();
+      const list = bookings.filter(b => (f === "ALL" || b.targetHospitalId === f) && (scope === "all" || b.date === d) &&
+        (!q || [b.patientName, b.phone, b.code].some(v => String(v || "").toLowerCase().includes(q)))).slice(0, 150);
+      if (!list.length) { $("bookingsTableBody").innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">لا توجد حجوزات مطابقة</td></tr>`; return; }
+      $("bookingsTableBody").innerHTML = list.map(b => {
         let pill = `<span class="pill p-booked">محجوز</span>`;
         if (b.status === "completed") pill = `<span class="pill p-done">تم الفحص</span>`;
         if (b.status === "no_show") pill = `<span class="pill p-noshow">لم يحضر</span>`;
-
-        return `
-          <tr>
-            <td><strong>#${b.code}</strong></td>
-            <td>
-              <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-                <span>${b.patientName}</span>
-                <button type="button" class="wa-btn" onclick="sendWhatsAppReminder('${b.code}')" title="إرسال تذكير واتساب">
-                  ${WA_ICON_SVG} واتساب
-                </button>
-              </div>
-              <small style="color:var(--muted);">${b.phone}</small>
-            </td>
-            <td>${b.targetHospitalName}<br><small style="color:var(--muted);">من: ${b.refHospital}</small></td>
-            <td>${b.scanTitle}<br><small style="color:var(--muted);">${b.urgency}</small></td>
-            <td>${b.date}<br><small>${b.startTime} - ${b.endTime}</small></td>
-            <td>${pill}</td>
-            <td>
-              <div style="display:flex; flex-wrap:wrap; gap:4px;">
-                <select onchange="changeBookingStatus('${b.code}', this.value)" style="width:auto; padding:3px 5px; font-size:0.74rem;">
-                  <option value="booked" ${b.status === "booked" ? "selected" : ""}>محجوز</option>
-                  <option value="completed" ${b.status === "completed" ? "selected" : ""}>تم الفحص</option>
-                  <option value="no_show" ${b.status === "no_show" ? "selected" : ""}>لم يحضر</option>
-                </select>
-                <button class="btn btn-outline" type="button" onclick="printSlip('${b.code}')">طباعة</button>
-                <button class="btn btn-danger" type="button" onclick="cancelBooking('${b.code}')">إلغاء</button>
-              </div>
-            </td>
-          </tr>
-        `;
+        const ok = canModify(b), c = esc(b.code);
+        return `<tr>
+          <td><strong>#${c}</strong></td>
+          <td><div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;"><span>${esc(b.patientName)}</span>
+            <button type="button" class="wa-btn" onclick="sendWhatsAppReminder('${c}')">${WA_ICON_SVG} واتساب</button></div>
+            <small style="color:var(--muted);">${esc(b.phone)}</small></td>
+          <td>${esc(b.targetHospitalName)}<br><small style="color:var(--muted);">من: ${esc(b.refHospital)}</small></td>
+          <td>${esc(b.scanTitle)}<br><small style="color:var(--muted);">${esc(b.urgency)}</small></td>
+          <td>${b.date}<br><small>${b.startTime} - ${b.endTime}</small></td>
+          <td>${pill}<br><small style="color:var(--muted);">${esc(b.createdBy || "")}</small></td>
+          <td><div style="display:flex; flex-wrap:wrap; gap:4px;">
+            ${ok ? `<select onchange="changeBookingStatus('${c}', this.value)" style="width:auto; padding:3px 5px; font-size:0.74rem;">
+              <option value="booked" ${b.status === "booked" ? "selected" : ""}>محجوز</option>
+              <option value="completed" ${b.status === "completed" ? "selected" : ""}>تم الفحص</option>
+              <option value="no_show" ${b.status === "no_show" ? "selected" : ""}>لم يحضر</option></select>` : ""}
+            <button class="btn btn-outline" type="button" onclick="printSlip('${c}')">طباعة</button>
+            ${ok ? `<button class="btn btn-danger" type="button" onclick="cancelBooking('${c}')">إلغاء</button>` : ""}
+          </div></td></tr>`;
       }).join("");
     }
 
-    function renderAll() {
-      renderStats();
-      renderHospitalCards();
-      renderSlots();
-      renderTomorrowReminders();
-      renderBookings();
+    function renderAll() { if (!profile) return; renderStats(); renderHospitalCards(); renderSlots(); renderTomorrowReminders(); renderBookings(); }
+
+    function startApp() {
+      const from = getOffsetDateStr(-7), to = getOffsetDateStr(DAYS_AFTER), inp = $("workDate");
+      inp.min = from; inp.max = to; if (!inp.value) inp.value = getOffsetDateStr(0);
+      $("refHospital").value = (HOSPITALS.find(h => h.id === profile.hospitalId) || {}).name || $("refHospital").value;
+      $("adminTools").style.display = profile.role === "admin" ? "flex" : "none";
+      unsubs = [
+        db.collection("bookings").where("date", ">=", from).where("date", "<=", to).onSnapshot(s => {
+          bookings = s.docs.map(d => d.data()).sort((a, b) => Number(b.code) - Number(a.code));
+          bookingsMap = new Map(bookings.map(b => [b.slotId, b]));
+          if (selectedSlotId && bookingsMap.has(selectedSlotId)) { selectedSlotId = null; showToast("تم حجز الفترة التي اخترتها للتو"); }
+          renderAll();
+        }, e => showToast("تعذّرت قراءة الحجوزات: " + e.message)),
+        db.doc("meta/settings").onSnapshot(s => { closedDates = (s.data() || {}).closedDates || []; renderAll(); })
+      ];
     }
 
-    const todayStr = getOffsetDateStr(0);
-    document.getElementById("workDate").value = todayStr;
-    ensureSlotsForDate(todayStr);
+    function doLogin() {
+      $("loginErr").textContent = "";
+      auth.signInWithEmailAndPassword($("loginEmail").value.trim(), $("loginPass").value)
+        .catch(() => { $("loginErr").textContent = "اسم المستخدم أو كلمة المرور غير صحيحة"; });
+    }
+    function doLogout() { auth.signOut(); }
+
     populateHospitalSelects();
-    saveState();
-    renderAll();
+    if (firebaseConfig.apiKey.startsWith("PASTE")) {
+      $("loginErr").textContent = "لم تُضبط إعدادات Firebase بعد (المتغير firebaseConfig في أعلى السكربت).";
+    } else {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore(); auth = firebase.auth();
+      auth.onAuthStateChanged(async u => {
+        unsubs.forEach(f => f()); unsubs = [];
+        if (!u) { profile = null; bookings = []; bookingsMap = new Map(); $("loginBox").style.display = "flex"; return; }
+        try {
+          const s = await db.doc("users/" + u.uid).get();
+          if (!s.exists) throw new Error("الحساب غير مفعّل لدى الإدارة");
+          profile = s.data();
+        } catch (e) { showToast(e.message); auth.signOut(); return; }
+        $("loginBox").style.display = "none";
+        $("userBadge").textContent = profile.name + (profile.role === "admin" ? " (مدير)" : "");
+        startApp();
+      });
+    }
+
   </script>
 </body>
 </html>
