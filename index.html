@@ -913,14 +913,18 @@
 
     function doLogin() {
       $("loginErr").textContent = "";
+      if (!auth) { $("loginErr").textContent = "تعذّر تحميل Firebase: تحقق من الإنترنت ثم حدّث الصفحة"; return; }
+      $("loginErr").textContent = "جارٍ الدخول...";
       auth.signInWithEmailAndPassword($("loginEmail").value.trim(), $("loginPass").value)
-        .catch(() => { $("loginErr").textContent = "اسم المستخدم أو كلمة المرور غير صحيحة"; });
+        .catch(e => { $("loginErr").textContent = ["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-email"].includes(e.code) ? "اسم المستخدم أو كلمة المرور غير صحيحة" : "خطأ: " + e.code; });
     }
     function doLogout() { auth.signOut(); }
 
     populateHospitalSelects();
     if (firebaseConfig.apiKey.startsWith("PASTE")) {
       $("loginErr").textContent = "لم تُضبط إعدادات Firebase بعد (المتغير firebaseConfig في أعلى السكربت).";
+    } else if (typeof firebase === "undefined") {
+      $("loginErr").textContent = "تعذّر تحميل مكتبة Firebase من الإنترنت";
     } else {
       firebase.initializeApp(firebaseConfig);
       db = firebase.firestore(); auth = firebase.auth();
@@ -931,7 +935,7 @@
           const s = await db.doc("users/" + u.uid).get();
           if (!s.exists) throw new Error("الحساب غير مفعّل لدى الإدارة");
           profile = s.data();
-        } catch (e) { showToast(e.message); auth.signOut(); return; }
+        } catch (e) { $("loginErr").textContent = "تعذّر قراءة الحساب: " + e.message; showToast(e.message); auth.signOut(); return; }
         $("loginBox").style.display = "none";
         $("userBadge").textContent = profile.name + (profile.role === "admin" ? " (مدير)" : "");
         startApp();
