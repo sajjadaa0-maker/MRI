@@ -418,7 +418,7 @@
     const DAYS_AFTER = 120;        // أقصى مدى للحجز المسبق
     const $ = id => document.getElementById(id);
     let db, auth, profile = null, bookings = [], bookingsMap = new Map(), closedDates = [], unsubs = [], busy = false;
-    let selectedHospitalId = HOSPITALS[0].id, selectedSlotId = null;
+    let selectedHospitalId = "h1", selectedSlotId = null;
     const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const pad = n => String(n).padStart(2, "0");
     function getOffsetDateStr(o = 0, base = null) {
