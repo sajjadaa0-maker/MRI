@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نظام حجز أجهزة الرنين (MRI) - مستشفيات كربلاء</title>
-  <style>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>نظام حجز أجهزة الرنين (MRI) - مستشفيات كربلاء</title>
+    <style>
     :root {
       --bg: #f1f5f9;
       --card: #ffffff;
@@ -243,175 +243,169 @@
     .login-card input { margin-bottom: 10px; direction: ltr; text-align: left; }
     #loginErr { color: var(--danger); font-size: 0.82rem; margin-top: 8px; }
   </style>
-</head>
-<body>
-  <header>
-    <div class="wrap">
-      <div>
-        <h1>نظام حجز أجهزة الرنين (MRI) — مستشفيات كربلاء</h1>
-        <p>ترقيم متسلسل من 1 • انتقال لأقرب يوم فارغ • تذكير واتساب • حفظ الوصل باسم المريض ورقم الحجز</p>
-      </div>
-      <div class="badge"><span id="userBadge">—</span> <button class="btn btn-outline" type="button" onclick="doLogout()" style="margin-inline-start:8px;">خروج</button></div>
-    </div>
-  </header>
-
-  <div class="container">
-    <div class="stats" id="statsBar"></div>
-
-    <div class="grid">
-      <div>
-        <div class="card">
-          <h2>1. تاريخ الحجز واختيار المستشفى والموعد</h2>
-
-          <div class="form-group">
-            <label>تاريخ الحجز (يتحدث تلقائياً لأقرب يوم فارغ عند اختيار مستشفى ممتلئة أو الضغط على أيقونة أقرب فارغ)</label>
-            <input type="date" id="workDate" onchange="onDateChange()" />
-          </div>
-
-          <div class="form-group">
-            <label>المستشفى المُنفِّذة للفحص (اضغط لاختيارها أو اضغط أيقونة "أقرب فارغ"):</label>
-            <div class="hosp-summary" id="hospitalCards"></div>
-          </div>
-
-          <div class="form-group">
-            <label>الفترات الزمنية (08:30 - 14:00 / كل فترة 30 دقيقة):</label>
-            <div class="slots-box" id="slotsContainer"></div>
-          </div>
-
-          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
-
-          <div class="form-group">
-            <label>اسم المريض الثلاثي *</label>
-            <input type="text" id="patientName" placeholder="أدخل اسم المريض" />
-          </div>
-
-          <div class="row-2">
-            <div class="form-group">
-              <label>رقم الهاتف (واتساب)</label>
-              <input type="text" id="patientPhone" placeholder="077XXXXXXXX" />
-            </div>
-            <div class="form-group">
-              <label>الأولوية</label>
-              <select id="urgency">
-                <option value="روتيني">روتيني</option>
-                <option value="عاجل">عاجل (حالة عاجلة)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="row-2">
-            <div class="form-group">
-              <label>المستشفى المُحِيلة</label>
-              <select id="refHospital"></select>
-            </div>
-            <div class="form-group">
-              <label>نوع الفحص</label>
-              <select id="scanType">
-                <option value="رنين الدماغ (Brain)">رنين الدماغ</option>
-                <option value="رنين الفقرات القطنية (Lumbar)">رنين الفقرات القطنية</option>
-                <option value="رنين الفقرات العنقية (Cervical)">رنين الفقرات العنقية</option>
-                <option value="رنين الركبة / مفصل (Joint)">رنين الركبة / مفصل</option>
-                <option value="رنين بمادة ملونة (Contrast)">رنين بمادة ملونة</option>
-              </select>
-            </div>
-          </div>
-
-          <button class="btn btn-success" type="button" onclick="createBooking()">
-            تثبيت الحجز في الفترة المحددة
-          </button>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div>
+          <h1>نظام حجز أجهزة الرنين (MRI) — مستشفيات كربلاء</h1>
+          <p>ترقيم متسلسل من 1 • انتقال لأقرب يوم فارغ • تذكير واتساب • حفظ الوصل باسم المريض ورقم الحجز</p>
         </div>
-
-        <div class="card">
-          <h2>2. إعدادات التذكير والنسخ الاحتياطي</h2>
-
-          <div class="form-group">
-            <label>مراجعو يوم غد (<span id="tomorrowDateLabel"></span>) للتذكير قبل الموعد بيوم:</label>
-            <div class="tomorrow-list" id="tomorrowRemindersList"></div>
-          </div>
-
-          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
-
-          <div id="adminTools" style="display:none; flex-wrap:wrap; gap:8px;">
-            <button class="btn btn-outline" type="button" onclick="exportBackup()">حفظ نسخة احتياطية (JSON)</button>
-            <button class="btn btn-outline" type="button" onclick="toggleClosedDay()">إغلاق / فتح اليوم المحدد (عطلة)</button>
-          </div>
+        <div class="badge">
+          <span id="userBadge">—</span> <button class="btn btn-outline" type="button" onclick="doLogout()" style="margin-inline-start:8px;">خروج</button>
         </div>
       </div>
-
-      <div>
-        <div class="card">
-          <h2 style="margin-bottom:10px;">3. سجل الحجوزات ومتابعة الحالة</h2>
-
-          <div class="filter-bar">
-            <div class="search-input-wrap">
-              <input
+    </header>
+    <div class="container">
+      <div class="stats" id="statsBar">
+      </div>
+      <div class="grid">
+        <div>
+          <div class="card">
+            <h2>1. تاريخ الحجز واختيار المستشفى والموعد</h2>
+            <div class="form-group">
+              <label>تاريخ الحجز (يتحدث تلقائياً لأقرب يوم فارغ عند اختيار مستشفى ممتلئة أو الضغط على أيقونة أقرب فارغ)</label>
+              <input type="date" id="workDate" onchange="onDateChange()" />
+            </div>
+            <div class="form-group">
+              <label>المستشفى المُنفِّذة للفحص (اضغط لاختيارها أو اضغط أيقونة "أقرب فارغ"):</label>
+              <div class="hosp-summary" id="hospitalCards">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>الفترات الزمنية (08:30 - 14:00 / كل فترة 30 دقيقة):</label>
+              <div class="slots-box" id="slotsContainer">
+              </div>
+            </div>
+            <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+            <div class="form-group">
+              <label>اسم المريض الثلاثي *</label>
+              <input type="text" id="patientName" placeholder="أدخل اسم المريض" />
+            </div>
+            <div class="row-2">
+              <div class="form-group">
+                <label>رقم الهاتف (واتساب)</label>
+                <input type="text" id="patientPhone" placeholder="077XXXXXXXX" />
+              </div>
+              <div class="form-group">
+                <label>الأولوية</label>
+                <select id="urgency">
+                  <option value="روتيني">روتيني</option>
+                  <option value="عاجل">عاجل (حالة عاجلة)</option>
+                </select>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="form-group">
+                <label>المستشفى المُحِيلة</label>
+                <select id="refHospital">
+                </select>
+              </div>
+              <div class="form-group">
+                <label>نوع الفحص</label>
+                <select id="scanType">
+                  <option value="رنين الدماغ (Brain)">رنين الدماغ</option>
+                  <option value="رنين الفقرات القطنية (Lumbar)">رنين الفقرات القطنية</option>
+                  <option value="رنين الفقرات العنقية (Cervical)">رنين الفقرات العنقية</option>
+                  <option value="رنين الركبة / مفصل (Joint)">رنين الركبة / مفصل</option>
+                  <option value="رنين بمادة ملونة (Contrast)">رنين بمادة ملونة</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-success" type="button" onclick="createBooking()">
+              تثبيت الحجز في الفترة المحددة
+            </button>
+          </div>
+          <div class="card">
+            <h2>2. إعدادات التذكير والنسخ الاحتياطي</h2>
+            <div class="form-group">
+              <label>مراجعو يوم غد (<span id="tomorrowDateLabel">
+              </span>) للتذكير قبل الموعد بيوم:</label>
+              <div class="tomorrow-list" id="tomorrowRemindersList">
+              </div>
+            </div>
+            <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+            <div id="adminTools" style="display:none; flex-wrap:wrap; gap:8px;">
+              <button class="btn btn-outline" type="button" onclick="exportBackup()">حفظ نسخة احتياطية (JSON)</button>
+              <button class="btn btn-outline" type="button" onclick="toggleClosedDay()">إغلاق / فتح اليوم المحدد (عطلة)</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <h2 style="margin-bottom:10px;">3. سجل الحجوزات ومتابعة الحالة</h2>
+            <div class="filter-bar">
+              <div class="search-input-wrap">
+                <input
                 type="text"
                 id="searchBookingsInput"
                 oninput="renderBookings()"
                 placeholder="بحث بالاسم أو رقم الهاتف أو رقم الحجز..."
-              />
+                />
+              </div>
+              <select id="filterHospital" onchange="renderBookings()" style="width:auto; min-width:190px;">
+                <option value="ALL">كل المستشفيات</option>
+              </select>
+              <select id="filterScope" onchange="renderBookings()" style="width:auto;">
+                <option value="day">اليوم المحدد</option>
+                <option value="all">كل المحمّل</option>
+              </select>
             </div>
-            <select id="filterHospital" onchange="renderBookings()" style="width:auto; min-width:190px;">
-              <option value="ALL">كل المستشفيات</option>
-            </select>
-            <select id="filterScope" onchange="renderBookings()" style="width:auto;"><option value="day">اليوم المحدد</option><option value="all">كل المحمّل</option></select>
-          </div>
-
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>الرقم</th>
-                  <th>المريض وواتساب</th>
-                  <th>المستشفى المنفذة</th>
-                  <th>الفحص</th>
-                  <th>الفترة الزمنية</th>
-                  <th>الحالة</th>
-                  <th>إجراءات</th>
-                </tr>
-              </thead>
-              <tbody id="bookingsTableBody"></tbody>
-            </table>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الرقم</th>
+                    <th>المريض وواتساب</th>
+                    <th>المستشفى المنفذة</th>
+                    <th>الفحص</th>
+                    <th>الفترة الزمنية</th>
+                    <th>الحالة</th>
+                    <th>إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="bookingsTableBody">
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
-
-  <div class="img-modal-backdrop" id="slipModalBackdrop" onclick="closeSlipModal(event)">
-    <div class="img-modal-box" onclick="event.stopPropagation()">
-      <div class="img-modal-head">
-        <div>
-          <strong>وصل الحجز (صورة واحدة تحتوي نسختين: حفظ الرنين + المراجع)</strong>
-          <div id="slipFileNameHint" style="font-size:0.78rem; color:#475569;"></div>
+    <div class="img-modal-backdrop" id="slipModalBackdrop" onclick="closeSlipModal(event)">
+      <div class="img-modal-box" onclick="event.stopPropagation()">
+        <div class="img-modal-head">
+          <div>
+            <strong>وصل الحجز (صورة واحدة تحتوي نسختين: حفظ الرنين + المراجع)</strong>
+            <div id="slipFileNameHint" style="font-size:0.78rem; color:#475569;">
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <a id="downloadSlipImgBtn" class="btn btn-success" style="width:auto; text-decoration:none; padding:6px 12px;">
+              حفظ الصورة (PNG)
+            </a>
+            <button type="button" class="btn btn-danger" onclick="closeSlipModal()">إغلاق</button>
+          </div>
         </div>
-        <div style="display:flex; gap:8px;">
-          <a id="downloadSlipImgBtn" class="btn btn-success" style="width:auto; text-decoration:none; padding:6px 12px;">
-            حفظ الصورة (PNG)
-          </a>
-          <button type="button" class="btn btn-danger" onclick="closeSlipModal()">إغلاق</button>
+        <img id="generatedSlipImg" alt="وصل حجز الرنين" />
+      </div>
+    </div>
+    <div class="login-backdrop" id="loginBox">
+      <div class="login-card">
+        <h2>تسجيل الدخول</h2>
+        <input type="email" id="loginEmail" placeholder="البريد / اسم المستخدم" autocomplete="username" />
+        <input type="password" id="loginPass" placeholder="كلمة المرور" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" />
+        <button class="btn btn-success" type="button" onclick="doLogin()">دخول</button>
+        <div id="loginErr">
         </div>
       </div>
-      <img id="generatedSlipImg" alt="وصل حجز الرنين" />
     </div>
-  </div>
-
-  <div class="login-backdrop" id="loginBox">
-    <div class="login-card">
-      <h2>تسجيل الدخول</h2>
-      <input type="email" id="loginEmail" placeholder="البريد / اسم المستخدم" autocomplete="username" />
-      <input type="password" id="loginPass" placeholder="كلمة المرور" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" />
-      <button class="btn btn-success" type="button" onclick="doLogin()">دخول</button>
-      <div id="loginErr"></div>
+    <div class="toast" id="toast">
     </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-  <script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+    <script>
 
     const firebaseConfig = { apiKey: "AIzaSyAUaoCQ6Q1CvJUlqePIminySlcmFOnoXNw", authDomain: "mri-karbala.firebaseapp.com", projectId: "mri-karbala", storageBucket: "mri-karbala.firebasestorage.app", messagingSenderId: "418860953684", appId: "1:418860953684:web:3673c2df70807d7b2d7dc1" };
     const CLOSED_WEEKDAYS = [5];   // أيام العطل الأسبوعية (0=الأحد ... 5=الجمعة، 6=السبت)
@@ -943,5 +937,5 @@
     }
 
   </script>
-</body>
+  </body>
 </html>
