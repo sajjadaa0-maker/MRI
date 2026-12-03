@@ -274,6 +274,7 @@
           <div class="form-group">
             <label>المستشفى المُنفِّذة للفحص (اضغط لاختيارها أو اضغط أيقونة "أقرب فارغ"):</label>
             <div class="hosp-summary" id="hospitalCards"></div>
+            <button class="btn btn-outline" type="button" onclick="jumpToNearestAnyHospital()" style="font-size:0.92rem; padding:7px 12px;">⏭ أقرب موعد في كل المستشفيات (الأقل ازدحاماً)</button>
           </div>
 
           <div class="form-group">
@@ -286,6 +287,21 @@
           <div class="form-group">
             <label>اسم المريض الثلاثي *</label>
             <input type="text" id="patientName" placeholder="أدخل اسم المريض" />
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label>العمر *</label>
+              <input type="number" id="patientAge" min="0" max="120" />
+            </div>
+            <div class="form-group">
+              <label>الجنس *</label>
+              <select id="patientGender"><option value="">اختر</option><option value="ذكر">ذكر</option><option value="أنثى">أنثى</option></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>رقم الهوية (اختياري)</label>
+            <input type="text" id="patientNid" inputmode="numeric" maxlength="20" />
           </div>
 
           <div class="row-2">
@@ -724,12 +740,43 @@
       }
       renderAll();
     }
+    function firstFreeSlot(h, date) {
+      if (isClosed(date)) return null;
+      const now = new Date(), today = getOffsetDateStr(0), hhmm = pad(now.getHours()) + ":" + pad(now.getMinutes());
+      return slotsFor(h, date).find(x => !bookingsMap.has(x.id) && (date > today || x.endTime > hhmm)) || null;
+    }
+    function findNearestForHospital(h) {
+      for (let o = 0; o <= DAYS_AFTER; o++) {
+        const d = getOffsetDateStr(o);
+        if (d > $("workDate").max) break;
+        const sl = firstFreeSlot(h, d);
+        if (sl) return { date: d, slot: sl };
+      }
+      return null;
+    }
+    function findNearestAnyHospital() {
+      for (let o = 0; o <= DAYS_AFTER; o++) {
+        const d = getOffsetDateStr(o);
+        if (d > $("workDate").max) break;
+        const c = HOSPITALS.map(h => ({ hospital: h.id, slot: firstFreeSlot(h.id, d), free: freeCount(h.id, d) })).filter(x => x.slot);
+        if (c.length) { c.sort((a, b) => b.free - a.free || a.slot.startTime.localeCompare(b.slot.startTime)); return { date: d, ...c[0] }; }
+      }
+      return null;
+    }
+    function applyNearest(r, hid) {
+      selectedHospitalId = hid; $("workDate").value = r.date; selectedSlotId = r.slot.id; renderAll();
+      showToast(`أقرب موعد: ${HOSPITALS.find(x => x.id === hid).name} — ${r.date} — ${r.slot.startTime}`);
+    }
     function jumpToNearestFreeSlot(ev, h) {
-      ev.stopPropagation(); selectedHospitalId = h; selectedSlotId = null;
-      const inp = $("workDate");
-      const r = findNearestAvailableDate(h, inp.value || getOffsetDateStr(0));
-      inp.value = r.date; renderAll();
-      showToast(`أقرب موعد فارغ لـ (${HOSPITALS.find(x => x.id === h).name}) هو يوم: ${r.date}`);
+      ev.stopPropagation();
+      const r = findNearestForHospital(h);
+      if (!r) { showToast("لا توجد مواعيد فارغة ضمن المدة المسموحة"); return; }
+      applyNearest(r, h);
+    }
+    function jumpToNearestAnyHospital() {
+      const r = findNearestAnyHospital();
+      if (!r) { showToast("لا توجد مواعيد فارغة في أي مستشفى ضمن المدة المسموحة"); return; }
+      applyNearest(r, r.hospital);
     }
     function selectSlot(id) { selectedSlotId = id; renderSlots(); updateSummary(); }
 
@@ -740,14 +787,18 @@
       const digits = phone.replace(/\D/g, "");
       const today = getOffsetDateStr(0);
       if (name.split(" ").length < 3) { showToast("اكتب الاسم الثلاثي للمريض"); $("patientName").focus(); return; }
-      if (phone && !/^(07\d{9}|9647\d{9}|7\d{9})$/.test(digits)) { showToast("رقم الهاتف غير صحيح (مثال: 07701234567)"); return; }
+      if (phone && !/^(07\d{9}|9647\d{9}|7\d{9})$/.test(digits) &&
+        !confirm(`رقم الهاتف (${digits}) يتكون من ${digits.length} رقماً، والمعتاد 11 رقماً مثل 07701234567.\nهل تريد حفظه كما هو؟`)) { $("patientPhone").focus(); return; }
+      const age = parseInt($("patientAge").value, 10), gender = $("patientGender").value, nid = $("patientNid").value.replace(/\D/g, "");
+      if (!(age >= 0 && age <= 120)) { showToast("اكتب عمر المريض (من 0 إلى 120)"); $("patientAge").focus(); return; }
+      if (!gender) { showToast("اختر جنس المريض"); return; }
       if (!selectedSlotId) { showToast("اختر فترة زمنية متاحة أولاً"); return; }
       const date = $("workDate").value;
       const slot = slotsFor(selectedHospitalId, date).find(s => s.id === selectedSlotId);
       if (!slot || isClosed(date)) { showToast("هذه الفترة غير متاحة"); return; }
       if (date < today) { showToast("لا يمكن الحجز في تاريخ سابق"); return; }
       const dup = bookings.find(b => b.status === "booked" && b.date >= today &&
-        (b.patientName === name || (digits && String(b.phone).replace(/\D/g, "") === digits)));
+        (b.patientName === name || (nid && b.nationalId === nid) || (digits && String(b.phone).replace(/\D/g, "") === digits)));
       if (dup && !confirm(`يوجد حجز قائم لمريض مشابه (#${dup.code} بتاريخ ${dup.date}). هل تريد المتابعة؟`)) return;
 
       const hosp = HOSPITALS.find(h => h.id === slot.hospitalId);
@@ -766,12 +817,13 @@
             scanTitle: $("scanType").value + ($("contrast").checked ? " + مادة ملونة" : ""), date: slot.date, startTime: slot.startTime, endTime: slot.endTime,
             slotId: slot.id, status: "booked",
             ...($("notes").value.trim() ? { notes: $("notes").value.trim().slice(0, 80) } : {}),
+            age, gender, ...(nid ? { nationalId: nid } : {}),
             createdBy: profile.name, createdByHospital: profile.hospitalId || "admin",
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           });
           return String(n);
         });
-        $("patientName").value = ""; $("patientPhone").value = ""; $("notes").value = ""; $("contrast").checked = false; selectedSlotId = null;
+        $("patientName").value = ""; $("patientPhone").value = ""; $("notes").value = ""; $("contrast").checked = false; $("patientAge").value = ""; $("patientGender").value = ""; $("patientNid").value = ""; selectedSlotId = null;
         showToast(`تم تثبيت الحجز رقم (${code}) باسم (${name}) في ${hosp.name}`);
       } catch (e) {
         selectedSlotId = null;
@@ -870,7 +922,7 @@
       const f = $("filterHospital").value, scope = $("filterScope").value, d = $("workDate").value;
       const q = ($("searchBookingsInput").value || "").trim().toLowerCase();
       const list = bookings.filter(b => (f === "ALL" || b.targetHospitalId === f) && (scope === "all" || b.date === d) &&
-        (!q || [b.patientName, b.phone, b.code].some(v => String(v || "").toLowerCase().includes(q)))).slice(0, 150);
+        (!q || [b.patientName, b.phone, b.code, b.nationalId].some(v => String(v || "").toLowerCase().includes(q)))).slice(0, 150);
       if (!list.length) { $("bookingsTableBody").innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">لا توجد حجوزات مطابقة</td></tr>`; return; }
       $("bookingsTableBody").innerHTML = list.map(b => {
         let pill = `<span class="pill p-booked">محجوز</span>`;
@@ -881,7 +933,7 @@
           <td><strong>#${c}</strong></td>
           <td><div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;"><span>${esc(b.patientName)}</span>
             <button type="button" class="wa-btn" onclick="sendWhatsAppReminder('${c}')">${WA_ICON_SVG} واتساب</button></div>
-            <small style="color:var(--muted);">${esc(b.phone)}</small></td>
+            <small style="color:var(--muted);">${esc(b.phone)}</small><br><small style="color:var(--muted);">${b.age != null ? esc(b.age) + " سنة" : ""}${b.gender ? " • " + esc(b.gender) : ""}${b.nationalId ? " • هوية: " + esc(b.nationalId) : ""}</small></td>
           <td>${esc(b.targetHospitalName)}<br><small style="color:var(--muted);">من: ${esc(b.refHospital)}</small></td>
           <td>${esc(b.scanTitle)}${b.urgency === "عاجل" ? ' <span class="pill p-urgent">عاجل</span>' : ""}${b.notes ? `<br><small style="color:var(--muted);">${esc(b.notes)}</small>` : ""}</td>
           <td>${b.date}<br><small>${b.startTime} - ${b.endTime}</small></td>
@@ -955,7 +1007,7 @@
       const rows = bookings.filter(b => b.targetHospitalId === h.id && b.date === d).sort((a, b) => a.startTime.localeCompare(b.startTime));
       const w = window.open("", "_blank");
       if (!w) { showToast("اسمح بالنوافذ المنبثقة للطباعة"); return; }
-      w.document.write(`<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>قائمة ${esc(d)}</title><style>body{font-family:Tahoma,Arial;padding:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #444;padding:6px;text-align:right}</style></head><body><h2>${esc(h.name)} — ${esc(d)}</h2><table><tr><th>الوقت</th><th>الرقم</th><th>المريض</th><th>الهاتف</th><th>الفحص</th><th>الجهة المُحيلة</th></tr>${rows.map(b => `<tr><td>${b.startTime} - ${b.endTime}</td><td>#${esc(b.code)}</td><td>${esc(b.patientName)}${b.urgency === "عاجل" ? " (عاجل)" : ""}</td><td>${esc(b.phone)}</td><td>${esc(b.scanTitle)}${b.notes ? " — " + esc(b.notes) : ""}</td><td>${esc(b.refHospital)}</td></tr>`).join("")}</table><p>عدد الحالات: ${rows.length}</p></body></html>`);
+      w.document.write(`<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>قائمة ${esc(d)}</title><style>body{font-family:Tahoma,Arial;padding:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #444;padding:6px;text-align:right}</style></head><body><h2>${esc(h.name)} — ${esc(d)}</h2><table><tr><th>الوقت</th><th>الرقم</th><th>المريض</th><th>الهاتف</th><th>الفحص</th><th>الجهة المُحيلة</th></tr>${rows.map(b => `<tr><td>${b.startTime} - ${b.endTime}</td><td>#${esc(b.code)}</td><td>${esc(b.patientName)}${b.urgency === "عاجل" ? " (عاجل)" : ""}<br>${b.age != null ? esc(b.age) + " سنة " : ""}${esc(b.gender || "")}${b.nationalId ? " — هوية: " + esc(b.nationalId) : ""}</td><td>${esc(b.phone)}</td><td>${esc(b.scanTitle)}${b.notes ? " — " + esc(b.notes) : ""}</td><td>${esc(b.refHospital)}</td></tr>`).join("")}</table><p>عدد الحالات: ${rows.length}</p></body></html>`);
       w.document.close(); w.focus(); w.print();
     }
 
