@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>نظام حجز أجهزة الرنين (MRI) - مستشفيات كربلاء</title>
-    <style>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام حجز أجهزة الرنين (MRI) - مستشفيات كربلاء</title>
+  <style>
     :root {
       --bg: #f1f5f9;
       --card: #ffffff;
@@ -69,10 +69,10 @@
     }
 
     .form-group { margin-bottom: 10px; }
-    label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; }
+    label { display: block; font-size: 0.92rem; font-weight: 600; margin-bottom: 4px; }
     input, select {
       width: 100%; padding: 8px 10px; border: 1px solid var(--border);
-      border-radius: 8px; font-size: 0.9rem; background: #fff;
+      border-radius: 8px; font-size: 1rem; background: #fff;
     }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
@@ -143,7 +143,7 @@
     }
     .slot-btn {
       border: 1px solid var(--border); background: #f8fafc; color: var(--text);
-      padding: 7px 6px; border-radius: 8px; font-size: 0.8rem; font-weight: 600;
+      padding: 8px 6px; border-radius: 8px; font-size: 0.9rem; font-weight: 600;
       cursor: pointer; text-align: center;
     }
     .slot-btn:hover:not(:disabled) { border-color: var(--primary); background: #e0f2fe; }
@@ -187,7 +187,7 @@
       min-width: 210px;
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
     th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: right; }
     th { background: #f8fafc; color: var(--muted); }
 
@@ -237,175 +237,184 @@
       display: block;
     }
 
+    .p-urgent { background: #fee2e2; color: #991b1b; }
+    .sel-summary { background: #f1f5f9; border: 1px dashed var(--border); border-radius: 8px; padding: 8px 10px; margin: 4px 0 10px; font-size: 0.92rem; color: var(--muted); }
+    .sel-summary.ok { background: #e0f2fe; border: 1px solid var(--primary); color: var(--primary-dark); }
     .login-backdrop { position: fixed; inset: 0; background: rgba(9,59,71,0.94); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 16px; }
     .login-card { background: #fff; border-radius: 12px; padding: 22px; width: 100%; max-width: 360px; }
     .login-card h2 { margin: 0 0 12px; color: var(--primary-dark); }
     .login-card input { margin-bottom: 10px; direction: ltr; text-align: left; }
     #loginErr { color: var(--danger); font-size: 0.82rem; margin-top: 8px; }
   </style>
-  </head>
-  <body>
-    <header>
-      <div class="wrap">
-        <div>
-          <h1>نظام حجز أجهزة الرنين (MRI) — مستشفيات كربلاء</h1>
-          <p>ترقيم متسلسل من 1 • انتقال لأقرب يوم فارغ • تذكير واتساب • حفظ الوصل باسم المريض ورقم الحجز</p>
-        </div>
-        <div class="badge">
-          <span id="userBadge">—</span> <button class="btn btn-outline" type="button" onclick="doLogout()" style="margin-inline-start:8px;">خروج</button>
-        </div>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div>
+        <h1>نظام حجز أجهزة الرنين (MRI) — مستشفيات كربلاء</h1>
+        <p>ترقيم متسلسل من 1 • انتقال لأقرب يوم فارغ • تذكير واتساب • حفظ الوصل باسم المريض ورقم الحجز</p>
       </div>
-    </header>
-    <div class="container">
-      <div class="stats" id="statsBar">
-      </div>
-      <div class="grid">
-        <div>
-          <div class="card">
-            <h2>1. تاريخ الحجز واختيار المستشفى والموعد</h2>
-            <div class="form-group">
-              <label>تاريخ الحجز (يتحدث تلقائياً لأقرب يوم فارغ عند اختيار مستشفى ممتلئة أو الضغط على أيقونة أقرب فارغ)</label>
-              <input type="date" id="workDate" onchange="onDateChange()" />
-            </div>
-            <div class="form-group">
-              <label>المستشفى المُنفِّذة للفحص (اضغط لاختيارها أو اضغط أيقونة "أقرب فارغ"):</label>
-              <div class="hosp-summary" id="hospitalCards">
-              </div>
-            </div>
-            <div class="form-group">
-              <label>الفترات الزمنية (08:30 - 14:00 / كل فترة 30 دقيقة):</label>
-              <div class="slots-box" id="slotsContainer">
-              </div>
-            </div>
-            <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
-            <div class="form-group">
-              <label>اسم المريض الثلاثي *</label>
-              <input type="text" id="patientName" placeholder="أدخل اسم المريض" />
-            </div>
-            <div class="row-2">
-              <div class="form-group">
-                <label>رقم الهاتف (واتساب)</label>
-                <input type="text" id="patientPhone" placeholder="077XXXXXXXX" />
-              </div>
-              <div class="form-group">
-                <label>الأولوية</label>
-                <select id="urgency">
-                  <option value="روتيني">روتيني</option>
-                  <option value="عاجل">عاجل (حالة عاجلة)</option>
-                </select>
-              </div>
-            </div>
-            <div class="row-2">
-              <div class="form-group">
-                <label>المستشفى المُحِيلة</label>
-                <select id="refHospital">
-                </select>
-              </div>
-              <div class="form-group">
-                <label>نوع الفحص</label>
-                <select id="scanType">
-                  <option value="رنين الدماغ (Brain)">رنين الدماغ</option>
-                  <option value="رنين الفقرات القطنية (Lumbar)">رنين الفقرات القطنية</option>
-                  <option value="رنين الفقرات العنقية (Cervical)">رنين الفقرات العنقية</option>
-                  <option value="رنين الركبة / مفصل (Joint)">رنين الركبة / مفصل</option>
-                  <option value="رنين بمادة ملونة (Contrast)">رنين بمادة ملونة</option>
-                </select>
-              </div>
-            </div>
-            <button class="btn btn-success" type="button" onclick="createBooking()">
-              تثبيت الحجز في الفترة المحددة
-            </button>
+      <div class="badge"><span id="netBadge">● متصل</span> | <span id="userBadge">—</span> <button class="btn btn-outline" type="button" onclick="doLogout()" style="margin-inline-start:8px;">خروج</button></div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="stats" id="statsBar"></div>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>1. تاريخ الحجز واختيار المستشفى والموعد</h2>
+
+          <div class="form-group">
+            <label>تاريخ الحجز (يتحدث تلقائياً لأقرب يوم فارغ عند اختيار مستشفى ممتلئة أو الضغط على أيقونة أقرب فارغ)</label>
+            <input type="date" id="workDate" onchange="onDateChange()" />
           </div>
-          <div class="card">
-            <h2>2. إعدادات التذكير والنسخ الاحتياطي</h2>
+
+          <div class="form-group">
+            <label>المستشفى المُنفِّذة للفحص (اضغط لاختيارها أو اضغط أيقونة "أقرب فارغ"):</label>
+            <div class="hosp-summary" id="hospitalCards"></div>
+          </div>
+
+          <div class="form-group">
+            <label>الفترات الزمنية (08:30 - 14:00 / كل فترة 30 دقيقة):</label>
+            <div class="slots-box" id="slotsContainer"></div>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+
+          <div class="form-group">
+            <label>اسم المريض الثلاثي *</label>
+            <input type="text" id="patientName" placeholder="أدخل اسم المريض" />
+          </div>
+
+          <div class="row-2">
             <div class="form-group">
-              <label>مراجعو يوم غد (<span id="tomorrowDateLabel">
-              </span>) للتذكير قبل الموعد بيوم:</label>
-              <div class="tomorrow-list" id="tomorrowRemindersList">
-              </div>
+              <label>رقم الهاتف (واتساب)</label>
+              <input type="text" id="patientPhone" placeholder="077XXXXXXXX" />
             </div>
-            <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
-            <div id="adminTools" style="display:none; flex-wrap:wrap; gap:8px;">
-              <button class="btn btn-outline" type="button" onclick="exportBackup()">حفظ نسخة احتياطية (JSON)</button>
-              <button class="btn btn-outline" type="button" onclick="toggleClosedDay()">إغلاق / فتح اليوم المحدد (عطلة)</button>
+            <div class="form-group">
+              <label>الأولوية</label>
+              <select id="urgency">
+                <option value="روتيني">روتيني</option>
+                <option value="عاجل">عاجل (حالة عاجلة)</option>
+              </select>
             </div>
           </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label>نوع الفحص</label>
+              <select id="scanType"><option value="رنين الدماغ (Brain)">رنين الدماغ (Brain)</option><option value="رنين الفقرات القطنية (LSS)">رنين الفقرات القطنية (LSS)</option><option value="رنين الفقرات العنقية (C.S)">رنين الفقرات العنقية (C.S)</option><option value="رنين الحوض / الورك + المفصل العجزي الحرقفي (Pelvic)">رنين الحوض / الورك + المفصل العجزي الحرقفي (Pelvic)</option><option value="رنين الركبة (Knee)">رنين الركبة (Knee)</option><option value="رنين الكاحل (Ankle)">رنين الكاحل (Ankle)</option><option value="رنين الكتف (Shoulder)">رنين الكتف (Shoulder)</option><option value="رنين القنوات الصفراوية (MRCP)">رنين القنوات الصفراوية (MRCP)</option><option value="رنين القلب (Cardiac)">رنين القلب (Cardiac)</option><option value="رنين الثدي (Breast)">رنين الثدي (Breast)</option><option value="رنين الغدة النخامية (Pituitary)">رنين الغدة النخامية (Pituitary)</option><option value="أخرى (اكتبها في الملاحظات)">أخرى (اكتبها في الملاحظات)</option></select>
+            </div>
+            <div class="form-group">
+              <label>&nbsp;</label>
+              <label style="display:flex; align-items:center; gap:8px; margin-top:6px;"><input type="checkbox" id="contrast" style="width:auto;" /> بمادة ملونة (Contrast)</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>ملاحظات (اختياري)</label>
+            <input type="text" id="notes" maxlength="80" />
+          </div>
+          <div id="selectedSummary" class="sel-summary"></div>
+
+          <button class="btn btn-success" type="button" onclick="createBooking()">
+            تثبيت الحجز في الفترة المحددة
+          </button>
         </div>
-        <div>
-          <div class="card">
-            <h2 style="margin-bottom:10px;">3. سجل الحجوزات ومتابعة الحالة</h2>
-            <div class="filter-bar">
-              <div class="search-input-wrap">
-                <input
+
+        <div class="card">
+          <h2>2. إعدادات التذكير والنسخ الاحتياطي</h2>
+
+          <div class="form-group">
+            <label>مراجعو يوم غد (<span id="tomorrowDateLabel"></span>) للتذكير قبل الموعد بيوم:</label>
+            <div class="tomorrow-list" id="tomorrowRemindersList"></div>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+
+          <div id="adminTools" style="display:none; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-outline" type="button" onclick="exportBackup()">حفظ نسخة احتياطية (JSON)</button>
+            <button class="btn btn-outline" type="button" onclick="toggleClosedDay()">إغلاق / فتح اليوم المحدد (عطلة)</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2 style="margin-bottom:10px;">3. سجل الحجوزات ومتابعة الحالة</h2>
+
+          <div class="filter-bar">
+            <div class="search-input-wrap">
+              <input
                 type="text"
                 id="searchBookingsInput"
                 oninput="renderBookings()"
                 placeholder="بحث بالاسم أو رقم الهاتف أو رقم الحجز..."
-                />
-              </div>
-              <select id="filterHospital" onchange="renderBookings()" style="width:auto; min-width:190px;">
-                <option value="ALL">كل المستشفيات</option>
-              </select>
-              <select id="filterScope" onchange="renderBookings()" style="width:auto;">
-                <option value="day">اليوم المحدد</option>
-                <option value="all">كل المحمّل</option>
-              </select>
+              />
             </div>
-            <div style="overflow-x:auto;">
-              <table>
-                <thead>
-                  <tr>
-                    <th>الرقم</th>
-                    <th>المريض وواتساب</th>
-                    <th>المستشفى المنفذة</th>
-                    <th>الفحص</th>
-                    <th>الفترة الزمنية</th>
-                    <th>الحالة</th>
-                    <th>إجراءات</th>
-                  </tr>
-                </thead>
-                <tbody id="bookingsTableBody">
-                </tbody>
-              </table>
-            </div>
+            <select id="filterHospital" onchange="renderBookings()" style="width:auto; min-width:190px;">
+              <option value="ALL">كل المستشفيات</option>
+            </select>
+            <select id="filterScope" onchange="renderBookings()" style="width:auto;"><option value="day">اليوم المحدد</option><option value="all">كل المحمّل</option></select>
+            <button class="btn btn-outline" type="button" onclick="printDayList()">طباعة قائمة اليوم</button>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>الرقم</th>
+                  <th>المريض وواتساب</th>
+                  <th>المستشفى المنفذة</th>
+                  <th>الفحص</th>
+                  <th>الفترة الزمنية</th>
+                  <th>الحالة</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="bookingsTableBody"></tbody>
+            </table>
           </div>
         </div>
       </div>
     </div>
-    <div class="img-modal-backdrop" id="slipModalBackdrop" onclick="closeSlipModal(event)">
-      <div class="img-modal-box" onclick="event.stopPropagation()">
-        <div class="img-modal-head">
-          <div>
-            <strong>وصل الحجز (صورة واحدة تحتوي نسختين: حفظ الرنين + المراجع)</strong>
-            <div id="slipFileNameHint" style="font-size:0.78rem; color:#475569;">
-            </div>
-          </div>
-          <div style="display:flex; gap:8px;">
-            <a id="downloadSlipImgBtn" class="btn btn-success" style="width:auto; text-decoration:none; padding:6px 12px;">
-              حفظ الصورة (PNG)
-            </a>
-            <button type="button" class="btn btn-danger" onclick="closeSlipModal()">إغلاق</button>
-          </div>
+  </div>
+
+  <div class="img-modal-backdrop" id="slipModalBackdrop" onclick="closeSlipModal(event)">
+    <div class="img-modal-box" onclick="event.stopPropagation()">
+      <div class="img-modal-head">
+        <div>
+          <strong>وصل الحجز (صورة واحدة تحتوي نسختين: حفظ الرنين + المراجع)</strong>
+          <div id="slipFileNameHint" style="font-size:0.78rem; color:#475569;"></div>
         </div>
-        <img id="generatedSlipImg" alt="وصل حجز الرنين" />
-      </div>
-    </div>
-    <div class="login-backdrop" id="loginBox">
-      <div class="login-card">
-        <h2>تسجيل الدخول</h2>
-        <input type="email" id="loginEmail" placeholder="البريد / اسم المستخدم" autocomplete="username" />
-        <input type="password" id="loginPass" placeholder="كلمة المرور" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" />
-        <button class="btn btn-success" type="button" onclick="doLogin()">دخول</button>
-        <div id="loginErr">
+        <div style="display:flex; gap:8px;">
+          <a id="downloadSlipImgBtn" class="btn btn-success" style="width:auto; text-decoration:none; padding:6px 12px;">
+            حفظ الصورة (PNG)
+          </a>
+          <button type="button" class="btn btn-danger" onclick="closeSlipModal()">إغلاق</button>
         </div>
       </div>
+      <img id="generatedSlipImg" alt="وصل حجز الرنين" />
     </div>
-    <div class="toast" id="toast">
+  </div>
+
+  <div class="login-backdrop" id="loginBox">
+    <div class="login-card">
+      <h2>تسجيل الدخول</h2>
+      <input type="email" id="loginEmail" placeholder="البريد / اسم المستخدم" autocomplete="username" />
+      <input type="password" id="loginPass" placeholder="كلمة المرور" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" />
+      <button class="btn btn-success" type="button" onclick="doLogin()">دخول</button>
+      <div id="loginErr"></div>
     </div>
-    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-    <script>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script>
 
     const firebaseConfig = { apiKey: "AIzaSyAUaoCQ6Q1CvJUlqePIminySlcmFOnoXNw", authDomain: "mri-karbala.firebaseapp.com", projectId: "mri-karbala", storageBucket: "mri-karbala.firebasestorage.app", messagingSenderId: "418860953684", appId: "1:418860953684:web:3673c2df70807d7b2d7dc1" };
     const CLOSED_WEEKDAYS = [5];   // أيام العطل الأسبوعية (0=الأحد ... 5=الجمعة، 6=السبت)
@@ -506,7 +515,7 @@
       const refSel = document.getElementById("refHospital");
       const filterSel = document.getElementById("filterHospital");
 
-      refSel.innerHTML = HOSPITALS.map(h => `<option value="${h.name}">${h.name}</option>`).join("");
+      
       filterSel.innerHTML = `<option value="ALL">كل المستشفيات (${HOSPITALS.length})</option>` +
         HOSPITALS.map(h => `<option value="${h.id}">${h.name}</option>`).join("");
     }
@@ -722,7 +731,7 @@
       inp.value = r.date; renderAll();
       showToast(`أقرب موعد فارغ لـ (${HOSPITALS.find(x => x.id === h).name}) هو يوم: ${r.date}`);
     }
-    function selectSlot(id) { selectedSlotId = id; renderSlots(); }
+    function selectSlot(id) { selectedSlotId = id; renderSlots(); updateSummary(); }
 
     async function createBooking() {
       if (busy || !profile) return;
@@ -752,16 +761,17 @@
           t.set(cref, { next: n + 1 });
           t.set(ref, {
             code: String(n), patientName: name, phone: phone || "غير مذكور",
-            urgency: $("urgency").value, refHospital: $("refHospital").value,
+            urgency: $("urgency").value, refHospital: myHospitalName(),
             targetHospitalId: slot.hospitalId, targetHospitalName: hosp.name,
-            scanTitle: $("scanType").value, date: slot.date, startTime: slot.startTime, endTime: slot.endTime,
+            scanTitle: $("scanType").value + ($("contrast").checked ? " + مادة ملونة" : ""), date: slot.date, startTime: slot.startTime, endTime: slot.endTime,
             slotId: slot.id, status: "booked",
+            ...($("notes").value.trim() ? { notes: $("notes").value.trim().slice(0, 80) } : {}),
             createdBy: profile.name, createdByHospital: profile.hospitalId || "admin",
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           });
           return String(n);
         });
-        $("patientName").value = ""; $("patientPhone").value = ""; selectedSlotId = null;
+        $("patientName").value = ""; $("patientPhone").value = ""; $("notes").value = ""; $("contrast").checked = false; selectedSlotId = null;
         showToast(`تم تثبيت الحجز رقم (${code}) باسم (${name}) في ${hosp.name}`);
       } catch (e) {
         selectedSlotId = null;
@@ -817,7 +827,7 @@
         : list.map(b => `
         <div class="tomorrow-item">
           <div>
-            <strong>${esc(b.patientName)}</strong> <small style="color:var(--muted);">(#${esc(b.code)})</small>
+            <strong>${esc(b.patientName)}</strong>${b.urgency === "عاجل" ? ' <span class="pill p-urgent">عاجل</span>' : ""} <small style="color:var(--muted);">(#${esc(b.code)})</small>
             <button type="button" class="wa-btn" onclick="sendWhatsAppReminder('${esc(b.code)}')">${WA_ICON_SVG} تذكير</button>
             <div class="tomorrow-meta">${esc(b.targetHospitalName)} • ${b.startTime} - ${b.endTime} • هاتف: ${esc(b.phone)}</div>
           </div>
@@ -873,7 +883,7 @@
             <button type="button" class="wa-btn" onclick="sendWhatsAppReminder('${c}')">${WA_ICON_SVG} واتساب</button></div>
             <small style="color:var(--muted);">${esc(b.phone)}</small></td>
           <td>${esc(b.targetHospitalName)}<br><small style="color:var(--muted);">من: ${esc(b.refHospital)}</small></td>
-          <td>${esc(b.scanTitle)}<br><small style="color:var(--muted);">${esc(b.urgency)}</small></td>
+          <td>${esc(b.scanTitle)}${b.urgency === "عاجل" ? ' <span class="pill p-urgent">عاجل</span>' : ""}${b.notes ? `<br><small style="color:var(--muted);">${esc(b.notes)}</small>` : ""}</td>
           <td>${b.date}<br><small>${b.startTime} - ${b.endTime}</small></td>
           <td>${pill}<br><small style="color:var(--muted);">${esc(b.createdBy || "")}</small></td>
           <td><div style="display:flex; flex-wrap:wrap; gap:4px;">
@@ -887,12 +897,12 @@
       }).join("");
     }
 
-    function renderAll() { if (!profile) return; renderStats(); renderHospitalCards(); renderSlots(); renderTomorrowReminders(); renderBookings(); }
+    function renderAll() { if (!profile) return; renderStats(); renderHospitalCards(); renderSlots(); updateSummary(); renderTomorrowReminders(); renderBookings(); }
 
     function startApp() {
       const from = getOffsetDateStr(-7), to = getOffsetDateStr(DAYS_AFTER), inp = $("workDate");
       inp.min = from; inp.max = to; if (!inp.value) inp.value = getOffsetDateStr(0);
-      $("refHospital").value = (HOSPITALS.find(h => h.id === profile.hospitalId) || {}).name || $("refHospital").value;
+      resetIdle();
       $("adminTools").style.display = profile.role === "admin" ? "flex" : "none";
       unsubs = [
         db.collection("bookings").where("date", ">=", from).where("date", "<=", to).onSnapshot(s => {
@@ -913,6 +923,41 @@
         .catch(e => { $("loginErr").textContent = ["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-email"].includes(e.code) ? "اسم المستخدم أو كلمة المرور غير صحيحة" : "خطأ: " + e.code; });
     }
     function doLogout() { auth.signOut(); }
+
+
+    const IDLE_MINUTES = 60;   // الخروج التلقائي بعد خمول (اجعلها 0 لتعطيله)
+    let idleTimer;
+    function resetIdle() {
+      clearTimeout(idleTimer);
+      if (!IDLE_MINUTES || !profile) return;
+      idleTimer = setTimeout(() => { auth.signOut(); showToast("تم تسجيل الخروج لعدم النشاط"); }, IDLE_MINUTES * 60000);
+    }
+    ["click", "keydown", "mousemove"].forEach(ev => document.addEventListener(ev, resetIdle));
+
+    function updateNet() {
+      const e = $("netBadge"), on = navigator.onLine;
+      e.textContent = on ? "● متصل" : "● غير متصل"; e.style.color = on ? "#86efac" : "#fecaca";
+    }
+    window.addEventListener("online", updateNet); window.addEventListener("offline", updateNet); updateNet();
+
+    const myHospitalName = () => (HOSPITALS.find(h => h.id === profile.hospitalId) || {}).name || profile.name;
+
+    function updateSummary() {
+      const d = $("workDate").value, el = $("selectedSummary");
+      const s = slotsFor(selectedHospitalId, d).find(x => x.id === selectedSlotId);
+      const ok = s && !bookingsMap.has(s.id);
+      el.innerHTML = ok ? `الموعد المحدد: <b>${HOSPITALS.find(x => x.id === selectedHospitalId).name}</b> — ${d} — ${s.startTime} إلى ${s.endTime}` : "لم تُحدَّد فترة بعد";
+      el.className = "sel-summary" + (ok ? " ok" : "");
+    }
+
+    function printDayList() {
+      const d = $("workDate").value, h = HOSPITALS.find(x => x.id === selectedHospitalId);
+      const rows = bookings.filter(b => b.targetHospitalId === h.id && b.date === d).sort((a, b) => a.startTime.localeCompare(b.startTime));
+      const w = window.open("", "_blank");
+      if (!w) { showToast("اسمح بالنوافذ المنبثقة للطباعة"); return; }
+      w.document.write(`<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>قائمة ${esc(d)}</title><style>body{font-family:Tahoma,Arial;padding:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #444;padding:6px;text-align:right}</style></head><body><h2>${esc(h.name)} — ${esc(d)}</h2><table><tr><th>الوقت</th><th>الرقم</th><th>المريض</th><th>الهاتف</th><th>الفحص</th><th>الجهة المُحيلة</th></tr>${rows.map(b => `<tr><td>${b.startTime} - ${b.endTime}</td><td>#${esc(b.code)}</td><td>${esc(b.patientName)}${b.urgency === "عاجل" ? " (عاجل)" : ""}</td><td>${esc(b.phone)}</td><td>${esc(b.scanTitle)}${b.notes ? " — " + esc(b.notes) : ""}</td><td>${esc(b.refHospital)}</td></tr>`).join("")}</table><p>عدد الحالات: ${rows.length}</p></body></html>`);
+      w.document.close(); w.focus(); w.print();
+    }
 
     populateHospitalSelects();
     if (firebaseConfig.apiKey.startsWith("PASTE")) {
@@ -937,5 +982,5 @@
     }
 
   </script>
-  </body>
+</body>
 </html>
